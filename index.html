@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOLOCRON — Полная энциклопедия Звёздных Войн</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-episodes">
+
+    <!-- Динамический фоновый слой с артами и градиентами -->
+    <div class="bg-backdrop" id="bg-backdrop"></div>
+    <div class="bg-overlay"></div>
+
+    <!-- Шапка портала -->
+    <header class="header">
+        <div class="container header-inner">
+            <div class="brand">
+                <span class="brand-tag">ГАЛАКТИЧЕСКИЙ АРХИВ</span>
+                <h1>STAR WARS: HOLOCRON</h1>
+            </div>
+            <div class="search-box">
+                <input type="text" id="global-search" placeholder="Поиск по лору, героям, планетам...">
+            </div>
+        </div>
+
+        <!-- Главные вкладки разделов -->
+        <nav class="nav-bar">
+            <div class="container nav-scroll">
+                <button class="tab-btn active" data-tab="episodes" data-bg="bg-episodes">Хронология и Эпизоды</button>
+                <button class="tab-btn" data-tab="characters" data-bg="bg-characters">Персонажи</button>
+                <button class="tab-btn" data-tab="planets" data-bg="bg-planets">Планеты</button>
+                <button class="tab-btn" data-tab="temples" data-bg="bg-temples">Храмы Силы</button>
+                <button class="tab-btn" data-tab="comics" data-bg="bg-comics">Комиксы и Легенды</button>
+                <button class="tab-btn" data-tab="tech" data-bg="bg-tech">Корабли и Оружие</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Основной контент -->
+    <main class="container main-content">
+        
+        <!-- Заголовок текущей секции и подфильтры -->
+        <div class="section-header">
+            <div>
+                <h2 id="section-title">Хронология Галактики</h2>
+                <p id="section-desc">Полная история от зарождения Ордена Джедаев до падения Первого Ордена</p>
+            </div>
+            <div class="filter-pills" id="sub-filters"></div>
+        </div>
+
+        <!-- Сетка карточек контента -->
+        <div class="lore-grid" id="lore-grid"></div>
+
+    </main>
+
+    <!-- Подробное досье (Модальное окно) -->
+    <div class="modal-backdrop" id="detail-modal">
+        <div class="modal-window">
+            <button class="modal-close" id="modal-close">ЗАКРЫТЬ</button>
+            <div class="modal-banner" id="modal-banner"></div>
+            <div class="modal-body">
+                <div class="modal-badges" id="modal-badges"></div>
+                <h2 id="modal-title">Заголовок</h2>
+                <div class="modal-meta" id="modal-meta"></div>
+                <div class="modal-text" id="modal-text"></div>
+                <div class="modal-source" id="modal-source"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>Архив Далёкой-Далёкой Галактики • Включает материалы Канона Disney и Расширенной Вселенной (Легенды)</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
