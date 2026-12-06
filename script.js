@@ -8348,3 +8348,71 @@ applyHangarFactionLighting = function(item) {
         }
     };
 })();
+(function fixImagesAnd3DHangar() {
+    function makeHoloSvg(title, colorHex) {
+        const safeTitle = (title || 'HOLOCRON ARCHIVE').slice(0, 28).replace(/[<>&'"]/g, '');
+        const svg = '<svg xmlns="http://w3.org" width="800" height="420" viewBox="0 0 800 420">' +
+            '<rect width="800" height="420" fill="#020617"/>' +
+            '<circle cx="400" cy="210" r="145" fill="none" stroke="' + colorHex + '" stroke-width="2" stroke-dasharray="8 6" opacity="0.55"/>' +
+            '<circle cx="400" cy="210" r="95" fill="none" stroke="' + colorHex + '" stroke-width="1.5" opacity="0.35"/>' +
+            '<line x1="80" y1="210" x2="720" y2="210" stroke="' + colorHex + '" stroke-width="1" opacity="0.25"/>' +
+            '<line x1="400" y1="40" x2="400" y2="380" stroke="' + colorHex + '" stroke-width="1" opacity="0.25"/>' +
+            '<text x="400" y="205" fill="' + colorHex + '" font-family="monospace" font-size="20" font-weight="bold" text-anchor="middle">' + safeTitle + '</text>' +
+            '<text x="400" y="235" fill="#94a3b8" font-family="monospace" font-size="12" text-anchor="middle">HOLOGRAPHIC RECORD // VERIFIED</text>' +
+            '</svg>';
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    if (typeof SW_DATABASE !== 'undefined') {
+        SW_DATABASE.forEach(item => {
+            const isDark = item.sub && (item.sub.includes('Ситх') || item.sub.includes('Синдикат'));
+            const color = isDark ? '#ef4444' : (item.tab === 'arsenal' ? '#38bdf8' : '#22c55e');
+            if (!item.image || item.image === 'https://unsplash.com' || item.image.length < 28) {
+                item.image = makeHoloSvg(item.title, color);
+            }
+        });
+    }
+
+    document.addEventListener('error', (e) => {
+        if (e.target && e.target.tagName === 'IMG') {
+            e.target.src = makeHoloSvg(e.target.alt || 'ARCHIVE DATA', '#38bdf8');
+        }
+    }, true);
+
+    const selectEl = document.getElementById('hangarModelSelect');
+    if (selectEl && typeof HANGAR_3D_CATALOG !== 'undefined') {
+        selectEl.innerHTML = '';
+        HANGAR_3D_CATALOG.forEach(m => {
+            const opt = document.createElement('option');
+            opt.value = m.id;
+            opt.textContent = m.name;
+            selectEl.appendChild(opt);
+        });
+
+        selectEl.onchange = function() {
+            const chosen = HANGAR_3D_CATALOG.find(m => m.id === selectEl.value);
+            if (chosen && typeof loadHangar3DModel === 'function') {
+                loadHangar3DModel(chosen);
+            }
+        };
+    }
+
+    function ensureHangarLights() {
+        if (typeof hangarScene === 'undefined' || !hangarScene || typeof THREE === 'undefined') return;
+        const hasAmbient = hangarScene.children.some(c => c.isAmbientLight);
+        if (!hasAmbient) {
+            const amb = new THREE.AmbientLight(0xffffff, 1.35);
+            const dir = new THREE.DirectionalLight(0xffffff, 1.6);
+            dir.position.set(3, 5, 4);
+            hangarScene.add(amb, dir);
+        }
+        if (typeof hangarActiveGroup !== 'undefined' && !hangarActiveGroup && typeof HANGAR_3D_CATALOG !== 'undefined' && HANGAR_3D_CATALOG.length) {
+            loadHangar3DModel(HANGAR_3D_CATALOG[0]);
+        }
+    }
+
+    setTimeout(ensureHangarLights, 500);
+    document.querySelectorAll('[data-tab="hangar3d"], [data-section="hangar3d"], #tab-hangar3d').forEach(btn => {
+        btn.addEventListener('click', () => setTimeout(ensureHangarLights, 150));
+    });
+})();
