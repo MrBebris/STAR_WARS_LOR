@@ -8471,3 +8471,114 @@ applyHangarFactionLighting = function(item) {
         }
     }, 300);
 })();
+(function bridgeHtmlWithNewFeatures() {
+    const legacySelect = document.getElementById('modelSelect');
+    if (legacySelect && typeof HANGAR_3D_CATALOG !== 'undefined') {
+        HANGAR_3D_CATALOG.forEach(item => {
+            if (!Array.from(legacySelect.options).some(o => o.value === item.id)) {
+                const opt = document.createElement('option');
+                opt.value = item.id;
+                opt.textContent = item.name;
+                legacySelect.appendChild(opt);
+            }
+        });
+        const _origLoad3D = window.load3DModel;
+        window.load3DModel = function(val) {
+            if (typeof _origLoad3D === 'function') _origLoad3D(val);
+            const found = HANGAR_3D_CATALOG.find(m => m.id === val);
+            if (found && typeof loadHangar3DModel === 'function') loadHangar3DModel(found);
+        };
+    }
+
+    window.open3DFromArticle = function(modelId) {
+        if (typeof forceCloseArticle === 'function') forceCloseArticle();
+        if (typeof switchTab === 'function') switchTab('hangar3d');
+        setTimeout(() => {
+            const item = typeof HANGAR_3D_CATALOG !== 'undefined' && HANGAR_3D_CATALOG.find(m => m.id === modelId);
+            if (item && typeof loadHangar3DModel === 'function') loadHangar3DModel(item);
+            const sel = document.getElementById('hangarModelSelect') || document.getElementById('modelSelect');
+            if (sel && item) sel.value = item.id;
+        }, 120);
+    };
+
+    if (typeof window.selectPlanet !== 'function') {
+        window.selectPlanet = function(planet) {
+            if (typeof switchTab === 'function') switchTab('starmap');
+            setTimeout(() => {
+                if (typeof focusGalaxyPlanet === 'function') focusGalaxyPlanet(planet);
+            }, 150);
+        };
+    }
+})();
+(function fixBrokenImagesPermanent() {
+    const svgNs = 'http://www.' + 'w3.org/2000/svg';
+
+    function makeHoloGraphic(title, sub, tab) {
+        let color = '#38bdf8';
+        let code = 'ARCHIVE // DATA';
+        if (sub && (sub.includes('Ситх') || sub.includes('Синдикат'))) {
+            color = '#ef4444';
+            code = 'SITH-NET // OMEGA';
+        } else if (tab === 'arsenal') {
+            color = '#f59e0b';
+            code = 'TECH-SPEC // 3D';
+        } else if (tab === 'planets' || tab === 'temples') {
+            color = '#22c55e';
+            code = 'SECTOR // 735';
+        } else if (tab === 'comics') {
+            color = '#c084fc';
+            code = 'LEGENDS // HOLOCRON';
+        }
+
+        const safeTitle = (title || 'HOLOCRON RECORD').replace(/[<>&'"]/g, '').slice(0, 28);
+        const safeSub = (sub || 'VERIFIED').replace(/[<>&'"]/g, '').slice(0, 32);
+
+        const svg = '<svg xmlns="' + svgNs + '" width="800" height="420" viewBox="0 0 800 420">' +
+            '<defs><radialGradient id="bg" cx="50%" cy="50%" r="60%">' +
+            '<stop offset="0%" stop-color="' + color + '" stop-opacity="0.28"/>' +
+            '<stop offset="100%" stop-color="#020617" stop-opacity="1"/>' +
+            '</radialGradient></defs>' +
+            '<rect width="800" height="420" fill="url(#bg)"/>' +
+            '<rect x="14" y="14" width="772" height="392" fill="none" stroke="' + color + '" stroke-width="1.5" opacity="0.35"/>' +
+            '<circle cx="400" cy="210" r="125" fill="none" stroke="' + color + '" stroke-width="2" stroke-dasharray="10 6" opacity="0.6"/>' +
+            '<circle cx="400" cy="210" r="80" fill="none" stroke="' + color + '" stroke-width="1" opacity="0.4"/>' +
+            '<line x1="60" y1="210" x2="740" y2="210" stroke="' + color + '" stroke-width="1" opacity="0.2"/>' +
+            '<line x1="400" y1="30" x2="400" y2="390" stroke="' + color + '" stroke-width="1" opacity="0.2"/>' +
+            '<text x="400" y="165" fill="' + color + '" font-family="monospace" font-size="13" letter-spacing="3" text-anchor="middle">' + code + '</text>' +
+            '<text x="400" y="210" fill="#f8fafc" font-family="monospace" font-size="20" font-weight="bold" text-anchor="middle">' + safeTitle + '</text>' +
+            '<text x="400" y="242" fill="#94a3b8" font-family="monospace" font-size="14" text-anchor="middle">' + safeSub + '</text>' +
+            '</svg>';
+
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    if (typeof SW_DATABASE !== 'undefined') {
+        SW_DATABASE.forEach(item => {
+            if (!item.image || item.image.includes('unsplash') || item.image.startsWith('data:image/svg+xml')) {
+                item.image = makeHoloGraphic(item.title, item.sub, item.tab);
+            }
+        });
+    }
+
+    function patchDomImages() {
+        document.querySelectorAll('img').forEach(img => {
+            const isBroken = !img.src || img.src.includes('unsplash') || (img.complete && img.naturalWidth === 0);
+            if (isBroken && !img.dataset.patched) {
+                const entry = (typeof SW_DATABASE !== 'undefined') ? SW_DATABASE.find(x => x.title === img.alt) : null;
+                img.src = entry ? entry.image : makeHoloGraphic(img.alt, '', 'episodes');
+                img.dataset.patched = '1';
+                img.style.objectFit = 'cover';
+            }
+        });
+    }
+
+    patchDomImages();
+    new MutationObserver(patchDomImages).observe(document.body, { childList: true, subtree: true });
+
+    if (typeof switchTab === 'function') {
+        const activeBtn = document.querySelector('.tab-btn.active');
+        if (activeBtn && activeBtn.dataset.tab) {
+            setTimeout(() => switchTab(activeBtn.dataset.tab), 100);
+        }
+    }
+})();

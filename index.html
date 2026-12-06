@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ГАЛАКТИЧЕСКИЙ АРХИВ | Полный лор Звёздных Войн</title>
-    <link rel="stylesheet" href="https://cloudflare.com">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -57,8 +57,12 @@
         <button class="tab-btn" data-tab="comics" onclick="switchTab('comics')">
             <i class="fa-solid fa-book-journal-whills"></i> Комиксы и Легенды
         </button>
-        <button class="tab-btn" data-tab="starmap" onclick="switchTab('starmap')"><i class="fa-solid fa-globe"></i> Голокарта Галактики</button>
-        <button class="tab-btn" data-tab="hangar3d" onclick="switchTab('hangar3d')"><i class="fa-solid fa-cube"></i> 3D-Ангар</button>
+        <button class="tab-btn" data-tab="starmap" onclick="switchTab('starmap')">
+            <i class="fa-solid fa-globe"></i> Голокарта Галактики
+        </button>
+        <button class="tab-btn" data-tab="hangar3d" onclick="switchTab('hangar3d')">
+            <i class="fa-solid fa-cube"></i> 3D-Ангар
+        </button>
     </nav>
 
     <div class="sub-filters-bar">
@@ -89,7 +93,8 @@
         </div>
     </div>
 
-    <div class="modal-overlay" id="viewer3DModal" onclick="close3DModal(event)"><div class="modal-window viewer-3d-window" onclick="event.stopPropagation()">
+    <div class="modal-overlay" id="viewer3DModal" onclick="close3DModal(event)">
+        <div class="modal-window viewer-3d-window" onclick="event.stopPropagation()">
             <button class="modal-close" onclick="forceClose3D()"><i class="fa-solid fa-xmark"></i></button>
             <div class="viewer-header">
                 <div>
@@ -130,12 +135,13 @@
         </div>
     </div>
 
-    <script src="https://cloudflare.com"></script>
-    <script src="https://cloudflare.com"></script>
+    <script src="three.min.js"></script>
     <script>
-      if (typeof THREE === 'undefined') {
-         document.write('<script src="https://unpkg.com"><\/script>');
-    }
+        if (typeof THREE === 'undefined') {
+            var fb = document.createElement('script');
+            fb.src = 'https://cdnjs.' + 'https://cloudflare.com';
+            document.head.appendChild(fb);
+        }
     </script>
     <script src="database.js"></script>
     <script src="script.js"></script>
