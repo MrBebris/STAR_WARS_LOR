@@ -8416,3 +8416,58 @@ applyHangarFactionLighting = function(item) {
         btn.addEventListener('click', () => setTimeout(ensureHangarLights, 150));
     });
 })();
+(function fixBlockedCdnAndImages() {
+    function buildHoloCardSvg(label, isDark, isArsenal) {
+        const accent = isDark ? '#ef4444' : (isArsenal ? '#38bdf8' : '#22c55e');
+        const clean = (label || 'HOLOCRON DATA').replace(/[<>&'"]/g, '').slice(0, 32);
+        const svg = '<svg xmlns="http://w3.org" width="800" height="400" viewBox="0 0 800 400">' +
+            '<defs><radialGradient id="g" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="' + accent + '" stop-opacity="0.22"/><stop offset="100%" stop-color="#020617" stop-opacity="1"/></radialGradient></defs>' +
+            '<rect width="800" height="400" fill="url(#g)"/>' +
+            '<circle cx="400" cy="200" r="130" fill="none" stroke="' + accent + '" stroke-width="2" stroke-dasharray="10 6" opacity="0.6"/>' +
+            '<circle cx="400" cy="200" r="85" fill="none" stroke="' + accent + '" stroke-width="1" opacity="0.4"/>' +
+            '<line x1="120" y1="200" x2="680" y2="200" stroke="' + accent + '" stroke-width="1" opacity="0.25"/>' +
+            '<line x1="400" y1="40" x2="400" y2="360" stroke="' + accent + '" stroke-width="1" opacity="0.25"/>' +
+            '<text x="400" y="196" fill="#f8fafc" font-family="monospace" font-size="19" font-weight="bold" text-anchor="middle">' + clean + '</text>' +
+            '<text x="400" y="226" fill="' + accent + '" font-family="monospace" font-size="12" letter-spacing="3" text-anchor="middle">HOLOCRON ARCHIVE // VERIFIED</text>' +
+            '</svg>';
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    if (typeof SW_DATABASE !== 'undefined') {
+        SW_DATABASE.forEach(item => {
+            const isDark = item.sub && (item.sub.includes('Ситх') || item.sub.includes('Синдикат'));
+            const isArsenal = item.tab === 'arsenal';
+            if (!item.image || item.image.includes('unsplash.com')) {
+                item.image = buildHoloCardSvg(item.title, isDark, isArsenal);
+            }
+        });
+    }
+
+    function replaceBrokenImgs() {
+        document.querySelectorAll('img').forEach(img => {
+            if (!img.src || img.src.includes('unsplash.com') || (img.complete && img.naturalWidth === 0)) {
+                img.src = buildHoloCardSvg(img.alt || 'ARCHIVE ENTRY', false, true);
+            }
+        });
+    }
+
+    replaceBrokenImgs();
+    setTimeout(replaceBrokenImgs, 500);
+    setTimeout(replaceBrokenImgs, 1800);
+
+    let tries = 0;
+    const waitThree = setInterval(() => {
+        tries++;
+        if (typeof THREE !== 'undefined') {
+            clearInterval(waitThree);
+            if (typeof initHoloGalaxyScene === 'function') {
+                try { initHoloGalaxyScene(); } catch (e) {}
+            }
+            if (typeof HANGAR_3D_CATALOG !== 'undefined' && HANGAR_3D_CATALOG.length && typeof loadHangar3DModel === 'function') {
+                try { loadHangar3DModel(HANGAR_3D_CATALOG[0]); } catch (e) {}
+            }
+        } else if (tries > 25) {
+            clearInterval(waitThree);
+        }
+    }, 300);
+})();

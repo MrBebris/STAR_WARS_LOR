@@ -131,7 +131,12 @@
     </div>
 
     <script src="https://cloudflare.com"></script>
-    <script src="https://jsdelivr.net"></script>
+    <script src="https://cloudflare.com"></script>
+    <script>
+      if (typeof THREE === 'undefined') {
+         document.write('<script src="https://unpkg.com"><\/script>');
+    }
+    </script>
     <script src="database.js"></script>
     <script src="script.js"></script>
 </body>
