@@ -5003,4 +5003,4 @@ function addPrimitiveAttributes( geometry, primitiveDef, parser ) {
  * @property {Object} userData - Additional data.
  **/
 
-export { GLTFLoader };
+THREE.GLTFLoader = GLTFLoader;
