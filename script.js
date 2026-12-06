@@ -1,3 +1,49 @@
+if (typeof THREE !== 'undefined' && typeof THREE.OrbitControls === 'undefined') {
+    THREE.OrbitControls = function(camera, domElement) {
+        this.object = camera;
+        this.domElement = domElement || document;
+        this.enableDamping = true;
+        this.dampingFactor = 0.08;
+        this.autoRotate = false;
+        this.autoRotateSpeed = 1.5;
+        this.target = new THREE.Vector3(0, 0, 0);
+
+        var scope = this;
+        var isDragging = false;
+        var prevX = 0, prevY = 0;
+        var spherical = new THREE.Spherical();
+        spherical.setFromVector3(camera.position.clone().sub(this.target));
+
+        this.domElement.addEventListener('mousedown', function(e) {
+            isDragging = true;
+            prevX = e.clientX;
+            prevY = e.clientY;
+        });
+        window.addEventListener('mouseup', function() { isDragging = false; });
+        window.addEventListener('mousemove', function(e) {
+            if (!isDragging) return;
+            spherical.theta -= (e.clientX - prevX) * 0.008;
+            spherical.phi -= (e.clientY - prevY) * 0.008;
+            spherical.phi = Math.max(0.1, Math.min(Math.PI - 0.1, spherical.phi));
+            prevX = e.clientX;
+            prevY = e.clientY;
+        });
+        this.domElement.addEventListener('wheel', function(e) {
+            e.preventDefault();
+            spherical.radius *= (e.deltaY > 0) ? 1.08 : 0.92;
+            spherical.radius = Math.max(1.2, Math.min(35, spherical.radius));
+        }, { passive: false });
+
+        this.update = function() {
+            if (scope.autoRotate && !isDragging) {
+                spherical.theta -= 0.004 * scope.autoRotateSpeed;
+            }
+            var offset = new THREE.Vector3().setFromSpherical(spherical);
+            scope.object.position.copy(scope.target).add(offset);
+            scope.object.lookAt(scope.target);
+        };
+    };
+}
 const SoundEngine = (() => {
     let ctx = null;
     let enabled = true;
