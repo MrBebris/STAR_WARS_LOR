@@ -266,7 +266,7 @@ class GLTFLoader extends Loader {
 		};
 
 		const loader = new FileLoader( this.manager );
-		loader.setPriority( this.priority );
+		// loader.setPriority( this.priority );
 		loader.setCache( this.cache );
 
 		loader.setPath( this.path );
