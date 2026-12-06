@@ -1,72 +1,20 @@
-import {
-	AnimationClip,
-	Bone,
-	Box3,
-	BufferAttribute,
-	BufferGeometry,
-	ClampToEdgeWrapping,
-	Color,
-	ColorManagement,
-	DirectionalLight,
-	DoubleSide,
-	FileLoader,
-	FrontSide,
-	Group,
-	ImageBitmapLoader,
-	InstancedMesh,
-	InterleavedBuffer,
-	InterleavedBufferAttribute,
-	Interpolant,
-	InterpolateDiscrete,
-	InterpolateLinear,
-	Line,
-	LineBasicMaterial,
-	LineLoop,
-	LineSegments,
-	LinearFilter,
-	LinearMipmapLinearFilter,
-	LinearMipmapNearestFilter,
-	LinearSRGBColorSpace,
-	Loader,
-	LoaderUtils,
-	Material,
-	MathUtils,
-	Matrix4,
-	Mesh,
-	MeshBasicMaterial,
-	MeshPhysicalMaterial,
-	MeshStandardMaterial,
-	MirroredRepeatWrapping,
-	NearestFilter,
-	NearestMipmapLinearFilter,
-	NearestMipmapNearestFilter,
-	NumberKeyframeTrack,
-	Object3D,
-	OrthographicCamera,
-	PerspectiveCamera,
-	PointLight,
-	Points,
-	PointsMaterial,
-	PropertyBinding,
-	Quaternion,
-	QuaternionKeyframeTrack,
-	RepeatWrapping,
-	Skeleton,
-	SkinnedMesh,
-	Sphere,
-	SpotLight,
-	Texture,
-	TextureLoader,
-	TriangleFanDrawMode,
-	TriangleStripDrawMode,
-	Vector2,
-	Vector3,
-	VectorKeyframeTrack,
-	SRGBColorSpace,
-	InstancedBufferAttribute
-} from 'three';
-import { toTrianglesDrawMode } from '../utils/BufferGeometryUtils.js';
-import { clone } from '../utils/SkeletonUtils.js';
+const {
+    AnimationClip, Bone, Box3, BufferAttribute, BufferGeometry, ClampToEdgeWrapping,
+    Color, DirectionalLight, DoubleSide, FileLoader, FrontSide, Group, ImageBitmapLoader,
+    InterleavedBuffer, InterleavedBufferAttribute, Interpolant, InterpolateDiscrete,
+    InterpolateLinear, Line, LineBasicMaterial, LineLoop, LineSegments, LinearFilter,
+    LinearMipmapLinearFilter, LinearMipmapNearestFilter, Loader, LoaderUtils, Material,
+    MathUtils, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial,
+    MirroredRepeatWrapping, NearestFilter, NearestMipmapLinearFilter, NearestMipmapNearestFilter,
+    NumberKeyframeTrack, Object3D, OrthographicCamera, PerspectiveCamera, PointLight, Points,
+    PointsMaterial, PropertyBinding, Quaternion, QuaternionKeyframeTrack, RepeatWrapping,
+    Skeleton, SkinnedMesh, Sphere, SpotLight, Texture, TextureLoader, TriangleFanDrawMode,
+    TriangleStripDrawMode, Vector2, Vector3, VectorKeyframeTrack, SRGBColorSpace,
+    InstancedBufferAttribute
+} = THREE;
+const sRGBEncoding = THREE.sRGBEncoding || SRGBColorSpace;
+function toTrianglesDrawMode(geom) { return geom; }
+function clone(obj) { return obj.clone(); }
 
 /**
  * A loader for the glTF 2.0 format.
@@ -5004,3 +4952,5 @@ function addPrimitiveAttributes( geometry, primitiveDef, parser ) {
  **/
 
 export { GLTFLoader };
+
+THREE.GLTFLoader = GLTFLoader;
