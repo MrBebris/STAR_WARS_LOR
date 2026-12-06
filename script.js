@@ -8604,3 +8604,167 @@ applyHangarFactionLighting = function(item) {
         }
     }
 })();
+(function repairAll131ModelsAndPlanetLinks() {
+    function buildProcedural3DModel(item) {
+        const group = new THREE.Group();
+        const txt = ((item.name || '') + ' ' + (item.type || '') + ' ' + (item.desc || '')).toLowerCase();
+
+        if (txt.includes('меч') || txt.includes('пика') || txt.includes('посох') || txt.includes('копьё') || txt.includes('глефа')) {
+            let bladeColor = 0x38bdf8;
+            if (txt.includes('красн') || txt.includes('багров') || txt.includes('вейдер') || txt.includes('мол') || txt.includes('сидиус') || txt.includes('ситх') || txt.includes('инквизитор') || txt.includes('трея') || txt.includes('малак') || txt.includes('вентресс')) bladeColor = 0xff1e42;
+            else if (txt.includes('зелён') || txt.includes('изумруд') || txt.includes('йода') || txt.includes('квай-гон') || txt.includes('фисто') || txt.includes('ганжи') || txt.includes('эзра') || txt.includes('талзин')) bladeColor = 0x22c55e;
+            else if (txt.includes('фиолет') || txt.includes('аметист') || txt.includes('винду') || txt.includes('реван')) bladeColor = 0xc084fc;
+            else if (txt.includes('жёлт') || txt.includes('золот') || txt.includes('страж') || txt.includes('закуул')) bladeColor = 0xfacc15;
+            else if (txt.includes('оранж') || txt.includes('бэйлан') || txt.includes('шин')) bladeColor = 0xf97316;
+            else if (txt.includes('бел') || txt.includes('асока')) bladeColor = 0xffffff;
+            else if (txt.includes('тёмн') || txt.includes('мандалор')) bladeColor = 0xe2e8f0;
+
+            const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.15, 22), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.2 }));
+            hilt.position.y = -0.8;
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.02, 10, 24), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9 }));
+            ring.rotation.x = Math.PI / 2;
+            ring.position.y = -0.25;
+            const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 2.65, 20), new THREE.MeshBasicMaterial({ color: bladeColor }));
+            blade.position.y = 1.12;
+            group.add(hilt, ring, blade);
+
+            if (txt.includes('двухклинк') || txt.includes('посох') || txt.includes('пика') || txt.includes('парн')) {
+                const blade2 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.85, 20), new THREE.MeshBasicMaterial({ color: bladeColor }));
+                blade2.position.y = -1.95;
+                group.add(blade2);
+            }
+            group.rotation.z = 0.25;
+        } else if (txt.includes('шагоход') || txt.includes('at-')) {
+            const body = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.75, 1.85), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.5 }));
+            body.position.y = 0.45;
+            const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 0.65), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+            head.position.set(0, 0.45, 1.25);
+            group.add(body, head);
+            [[-0.38, 0.65], [0.38, 0.65], [-0.38, -0.65], [0.38, -0.65]].forEach(([lx, lz]) => {
+                const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 1.35, 12), new THREE.MeshStandardMaterial({ color: 0x64748b }));
+                leg.position.set(lx, -0.45, lz);
+                group.add(leg);
+            });
+        } else if (txt.includes('дроид') || txt.includes('r2') || txt.includes('bb-8') || txt.includes('чоппер') || txt.includes('hk-47')) {
+            const body = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.48, 0.9, 24), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.5 }));
+            const dome = new THREE.Mesh(new THREE.SphereGeometry(0.45, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.7 }));
+            dome.position.y = 0.45;
+            const eye = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+            eye.position.set(0, 0.62, 0.41);
+            group.add(body, dome, eye);
+        } else if (txt.includes('разрушител') || txt.includes('крейсер') || txt.includes('линкор') || txt.includes('дредноут') || txt.includes('фрегат') || txt.includes('корвет') || txt.includes('палач') || txt.includes('венатор')) {
+            const isEmpire = txt.includes('импер') || txt.includes('палач') || txt.includes('первый орден') || txt.includes('мандатор') || txt.includes('победа');
+            const hullColor = isEmpire ? 0x94a3b8 : 0xe2e8f0;
+            const stripeColor = isEmpire ? 0x334155 : 0xb91c1c;
+            const hull = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.75, 4), new THREE.MeshStandardMaterial({ color: hullColor, metalness: 0.7, roughness: 0.3 }));
+            hull.rotation.x = Math.PI / 2;
+            hull.scale.set(1.1, 1, 0.22);
+            const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.32, 0.24), new THREE.MeshStandardMaterial({ color: stripeColor }));
+            bridge.position.set(0, 0.26, -0.85);
+            group.add(hull, bridge);
+        } else {
+            const isTie = txt.includes('tie') || txt.includes('перехватчик');
+            if (isTie) {
+                const pod = new THREE.Mesh(new THREE.SphereGeometry(0.44, 24, 24), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.75 }));
+                const wL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.85, 1.45), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+                wL.position.x = -0.82;
+                const wR = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.85, 1.45), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+                wR.position.x = 0.82;
+                group.add(pod, wL, wR);
+            } else {
+                const body = new THREE.Mesh(new THREE.ConeGeometry(0.24, 2.35, 12), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.65 }));
+                body.rotation.x = Math.PI / 2;
+                const wing = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.06, 0.48), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+                wing.position.z = -0.35;
+                group.add(body, wing);
+            }
+        }
+        return group;
+    }
+
+    const _safePrevLoad = window.loadHangar3DModel;
+    window.loadHangar3DModel = function(item) {
+        if (!item) return;
+        try {
+            if (typeof _safePrevLoad === 'function') _safePrevLoad(item);
+        } catch (err) {}
+
+        if (typeof hangarScene !== 'undefined' && hangarScene && typeof THREE !== 'undefined') {
+            const hasChildren = (typeof hangarActiveGroup !== 'undefined' && hangarActiveGroup && hangarActiveGroup.children && hangarActiveGroup.children.length > 0);
+            if (!hasChildren) {
+                if (typeof hangarActiveGroup !== 'undefined' && hangarActiveGroup) hangarScene.remove(hangarActiveGroup);
+                window.hangarActiveGroup = buildProcedural3DModel(item);
+                hangarScene.add(window.hangarActiveGroup);
+            }
+        }
+
+        const titleEl = document.getElementById('viewer3DTitle') || document.getElementById('hangarModelTitle');
+        if (titleEl) titleEl.textContent = item.name;
+    };
+
+    const allSelects = [document.getElementById('modelSelect'), document.getElementById('hangarModelSelect')].filter(Boolean);
+    if (typeof HANGAR_3D_CATALOG !== 'undefined') {
+        allSelects.forEach(sel => {
+            HANGAR_3D_CATALOG.forEach(item => {
+                if (!Array.from(sel.options).some(o => o.value === item.id)) {
+                    const opt = document.createElement('option');
+                    opt.value = item.id;
+                    opt.textContent = item.name;
+                    sel.appendChild(opt);
+                }
+            });
+            sel.onchange = function() {
+                const found = HANGAR_3D_CATALOG.find(m => m.id === sel.value);if (found) window.loadHangar3DModel(found);
+            };
+        });
+    }
+
+    window.openArticleFromPlanet = function(planet) {
+        if (!planet) return;
+        const rawName = (planet.name || '').split('(')[0].trim();
+        const words = rawName.split(/[\s\-—]+/).filter(w => w.length >= 4);
+        let foundArt = null;
+
+        if (typeof SW_DATABASE !== 'undefined') {
+            foundArt = SW_DATABASE.find(a => a.title && a.title.toLowerCase().includes(rawName.toLowerCase()));
+            if (!foundArt && words.length) {
+                foundArt = SW_DATABASE.find(a => words.some(w => (a.title + ' ' + (a.summary || '')).toLowerCase().includes(w.toLowerCase())));
+            }
+        }
+
+        if (foundArt && typeof openArticleFrom3D === 'function') {
+            openArticleFrom3D(foundArt.id);
+            return;
+        }
+
+        const modal = document.getElementById('articleModal');
+        const body = document.getElementById('articleModalBody');
+        if (!modal || !body) return;
+
+        const erasRows = planet.control ? Object.entries(planet.control).map(([yr, st]) => {
+            const label = Number(yr) < 0 ? Math.abs(Number(yr)) + ' ДБЯ' : yr + ' ПБЯ';
+            return '<div class="compare-spec-row"><strong>' + label + ':</strong> ' + st + '</div>';
+        }).join('') : '';
+
+        body.innerHTML = '<div class="clearance-stamp jedi-stamp">НАВИГАЦИОННЫЙ АРХИВ // СЕКТОР: ' + (planet.sector || 'НЕИЗВЕСТНО') + '</div>' +
+            '<h2 style="color:#38bdf8;margin:8px 0;">' + planet.name + '</h2>' +
+            '<p style="color:#94a3b8;font-size:13px;margin-bottom:12px;">Координаты на сетке галактики: <strong>' + (planet.coords || 'Неизвестно') + '</strong></p>' +
+            '<p style="font-size:15px;line-height:1.6;margin-bottom:16px;">' + (planet.brief || 'Данные уточняются разведкой.') + '</p>' +
+            '<h3 style="color:#e2e8f0;margin-bottom:8px;">Хронология контроля над системой:</h3>' +erasRows;
+modal.style.display = 'flex';
+};
+document.addEventListener('click', (e) => {
+const btn = e.target.closest('button, a');
+if (!btn) return;
+const txt = btn.textContent.toLowerCase();
+if ((txt.includes('стать') || txt.includes('подробнее') || txt.includes('архив')) && typeof GALAXY_PLANETS_DATA !== 'undefined') {
+const panelText = (btn.parentElement && btn.parentElement.textContent) || '';
+const matchedPlanet = GALAXY_PLANETS_DATA.find(p => p.name && panelText.includes(p.name));
+if (matchedPlanet) {
+e.preventDefault();
+e.stopPropagation();
+window.openArticleFromPlanet(matchedPlanet);
+}
+}
+}, true);
+})();
