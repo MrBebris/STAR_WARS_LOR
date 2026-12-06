@@ -1,3 +1,6 @@
+if (typeof THREE !== 'undefined' && THREE.FileLoader && !THREE.FileLoader.prototype.setPriority) {
+    THREE.FileLoader.prototype.setPriority = function() { return this; };
+}
 if (typeof THREE !== 'undefined' && typeof THREE.OrbitControls === 'undefined') {
     THREE.OrbitControls = function(camera, domElement) {
         this.object = camera;
@@ -9013,4 +9016,41 @@ applyHangarFactionLighting = function(item) {
             attachModelToScene(createDetailedFallbackMesh(item));
         }
     };
+})();
+(function organizeCommandLayout() {
+    const omniBar = document.querySelector('.holo-omni-bar');
+    if (omniBar && !omniBar.querySelector('.omni-tools-cluster')) {
+        const buttons = Array.from(omniBar.querySelectorAll('button'));
+        const cluster = document.createElement('div');
+        cluster.className = 'omni-tools-cluster';
+        buttons.forEach(btn => cluster.appendChild(btn));
+        omniBar.appendChild(cluster);
+    }
+
+    if (!document.querySelector('.floating-tactical-dock')) {
+        const dock = document.createElement('div');
+        dock.className = 'floating-tactical-dock';
+        dock.innerHTML =
+            '<button class="hangar-tool-btn" id="dockTopBtn">[ Наверх ]</button>' +
+            '<button class="hangar-tool-btn" id="dockHangarBtn">[ 3D-Ангар ]</button>' +
+            '<button class="hangar-tool-btn" id="dockMapBtn">[ Голокарта ]</button>' +
+            '<button class="hangar-tool-btn" id="dockJumpBtn">[ Гиперпрыжок ]</button>';
+        document.body.appendChild(dock);
+
+        document.getElementById('dockTopBtn').onclick = () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        document.getElementById('dockHangarBtn').onclick = () => {
+            if (typeof switchTab === 'function') switchTab('hangar3d');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        document.getElementById('dockMapBtn').onclick = () => {
+            if (typeof switchTab === 'function') switchTab('starmap');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        document.getElementById('dockJumpBtn').onclick = () => {
+            const mainJump = document.getElementById('btnRandomJump');
+            if (mainJump) mainJump.click();
+        };
+    }
 })();
