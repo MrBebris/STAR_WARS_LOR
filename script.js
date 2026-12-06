@@ -8582,3 +8582,25 @@ applyHangarFactionLighting = function(item) {
         }
     }
 })();
+(function fixHangarDomAndLaunch3D() {
+    ['hangarModelTitle', 'hangarModelType', 'hangarModelDesc', 'hangarModelSelect'].forEach(id => {
+        if (!document.getElementById(id)) {
+            const el = document.createElement(id === 'hangarModelSelect' ? 'select' : 'div');
+            el.id = id;
+            el.style.display = 'none';
+            document.body.appendChild(el);
+        }
+    });
+
+    if (typeof THREE !== 'undefined' && typeof THREE.OrbitControls === 'function') {
+        if (typeof initThreeScene === 'function') {
+            try { initThreeScene(); } catch (e) {}
+        }
+        if (typeof initHoloGalaxyScene === 'function') {
+            try { initHoloGalaxyScene(); } catch (e) {}
+        }
+        if (typeof initHangar3DScene === 'function') {
+            try { initHangar3DScene(); } catch (e) {}
+        }
+    }
+})();
