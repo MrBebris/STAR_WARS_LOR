@@ -1,52 +1,138 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Star Wars · Галактический Архив</title>
-
-  <!-- Шрифты: Orbitron для заголовков (космос), Inter для текста -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
-
-  <!-- Иконки -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <!-- Подключаем стили -->
-  <link rel="stylesheet" href="styles.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ГАЛАКТИЧЕСКИЙ АРХИВ | Полный лор Звёздных Войн</title>
+    <link rel="stylesheet" href="https://cloudflare.com">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- Шапка сайта -->
-  <header class="site-header">
-    <div class="logo">
-      <i class="fas fa-jedi"></i>
-      <span>SW · АРХИВ</span>
-    </div>
-    <div class="search-wrap">
-      <i class="fas fa-search"></i>
-      <input type="text" id="globalSearch" placeholder="Поиск по галактике...">
-    </div>
-  </header>
+    <div id="dynamic-bg"></div>
+    <div id="bg-vignette"></div>
 
-  <!-- Сетка с главными категориями -->
-  <main class="main-grid" id="categoryGrid">
-    <!-- Сюда JavaScript будет выводить карточки с категориями -->
-  </main>
+    <header class="top-header">
+        <div class="brand" onclick="switchTab('episodes')">
+            <i class="fa-solid fa-jedi"></i>
+            <div>
+                <span class="brand-title">HOLOCRON ARCHIVE</span>
+                <span class="brand-sub">ПОЛНЫЙ РЕЕСТР ГАЛАКТИКИ: КАНОН И ЛЕГЕНДЫ</span>
+            </div>
+        </div>
 
-  <!-- Модальное окно (подокно) для просмотра деталей -->
-  <div class="modal-overlay" id="modalOverlay">
-    <div class="modal-window" id="modalWindow">
-      <button class="modal-close" id="modalClose" aria-label="Закрыть">
-        <i class="fas fa-times"></i>
-      </button>
-      <div id="modalContent">
-        <!-- Содержимое модалки генерируется скриптом -->
-      </div>
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="globalSearch" placeholder="Поиск: Вейдер, Корусант, Храм, комикс, меч..." oninput="handleSearch()">
+        </div>
+
+        <div class="header-controls">
+            <button id="soundToggleBtn" class="control-btn active" onclick="toggleSound()">
+                <i class="fa-solid fa-volume-high"></i>
+                <span>Звук: ВКЛ</span>
+            </button>
+            <button class="control-btn 3d-showcase-btn" onclick="open3DModal('lightsaber_anakin')">
+                <i class="fa-solid fa-cube"></i>
+                <span>3D-Ангар</span>
+            </button>
+        </div>
+    </header>
+
+    <nav class="main-tabs" id="mainTabs">
+        <button class="tab-btn active" data-tab="episodes" onclick="switchTab('episodes')">
+            <i class="fa-solid fa-film"></i> Эпизоды и Эпохи
+        </button>
+        <button class="tab-btn" data-tab="characters" onclick="switchTab('characters')">
+            <i class="fa-solid fa-users"></i> Персонажи (Фракции)
+        </button>
+        <button class="tab-btn" data-tab="planets" onclick="switchTab('planets')">
+            <i class="fa-solid fa-earth-americas"></i> Планеты
+        </button>
+        <button class="tab-btn" data-tab="temples" onclick="switchTab('temples')">
+            <i class="fa-solid fa-gopuram"></i> Храмы Джедаев
+        </button>
+        <button class="tab-btn" data-tab="arsenal" onclick="switchTab('arsenal')">
+            <i class="fa-solid fa-jet-fighter"></i> Оружие и Корабли
+        </button>
+        <button class="tab-btn" data-tab="comics" onclick="switchTab('comics')">
+            <i class="fa-solid fa-book-journal-whills"></i> Комиксы и Легенды
+        </button>
+        <button class="tab-btn" data-tab="starmap" onclick="switchTab('starmap')"><i class="fa-solid fa-globe"></i> Голокарта Галактики</button>
+        <button class="tab-btn" data-tab="hangar3d" onclick="switchTab('hangar3d')"><i class="fa-solid fa-cube"></i> 3D-Ангар</button>
+    </nav>
+
+    <div class="sub-filters-bar">
+        <div class="sub-categories" id="subCategories"></div>
+        <div class="canon-filter">
+            <button class="filter-chip active" data-canon="all" onclick="setCanonFilter('all')">Все записи</button>
+            <button class="filter-chip canon" data-canon="canon" onclick="setCanonFilter('canon')">Только Канон</button>
+            <button class="filter-chip legends" data-canon="legends" onclick="setCanonFilter('legends')">Только Не Канон (Легенды)</button>
+        </div>
     </div>
-  </div>
 
-  <!-- Скрипт логики и данных -->
-  <script src="script.js"></script>
+    <main class="content-wrapper">
+        <div class="section-banner" id="sectionBanner">
+            <div class="banner-text">
+                <h1 id="sectionTitle">Эпизоды и Хронология</h1>
+                <p id="sectionDesc">Полный разбор саги, ключевых битв и событий от Старой Республики до Первого Ордена.</p>
+            </div>
+            <div class="banner-stats" id="bannerStats">Записей в разделе: 0</div>
+        </div>
+
+        <div class="cards-grid" id="cardsGrid"></div>
+    </main>
+
+    <div class="modal-overlay" id="articleModal" onclick="closeArticleModal(event)">
+        <div class="modal-window" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="forceCloseArticle()"><i class="fa-solid fa-xmark"></i></button>
+            <div id="articleModalBody"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="viewer3DModal" onclick="close3DModal(event)"><div class="modal-window viewer-3d-window" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="forceClose3D()"><i class="fa-solid fa-xmark"></i></button>
+            <div class="viewer-header">
+                <div>
+                    <span class="viewer-tag">ИНТЕРАКТИВНЫЙ ГОЛОПРОЕКТОР 3D</span>
+                    <h2 id="viewer3DTitle">3D Модель</h2>
+                </div>
+                <div class="viewer-selector">
+                    <select id="modelSelect" onchange="load3DModel(this.value)">
+                        <option value="lightsaber_anakin">Световой меч (Джедайский)</option>
+                        <option value="lightsaber_vader">Световой меч (Ситхский / Вейдер)</option>
+                        <option value="blaster_e11">Бластерная винтовка E-11</option>
+                        <option value="planet_coruscant">Планета Корусант (Экуменополис)</option>
+                        <option value="planet_tatooine">Планета Татуин (Двойная звезда)</option>
+                        <option value="planet_mustafar">Планета Мустафар (Лавовый мир)</option>
+                        <option value="planet_deathstar">Звезда Смерти I (Боевая станция)</option>
+                        <option value="ship_tie">Истребитель TIE Fighter</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="canvas-wrapper">
+                <div id="threeCanvasContainer"></div>
+                <div class="viewer-controls-hint">
+                    <span><i class="fa-solid fa-computer-mouse"></i> ЛКМ — Вращать</span>
+                    <span><i class="fa-solid fa-magnifying-glass-plus"></i> Колёсико — Приблизить</span>
+                    <span><i class="fa-solid fa-arrows-up-down-left-right"></i> ПКМ — Сдвинуть</span>
+                </div>
+            </div>
+
+            <div class="viewer-actions">
+                <button class="action-btn" onclick="triggerModelAction()">
+                    <i class="fa-solid fa-bolt"></i> Активировать / Выстрел (Звук + Эффект)
+                </button>
+                <button class="action-btn secondary" onclick="toggleAutoRotate()">
+                    <i class="fa-solid fa-rotate"></i> Авто-вращение
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cloudflare.com"></script>
+    <script src="https://jsdelivr.net"></script>
+    <script src="database.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
