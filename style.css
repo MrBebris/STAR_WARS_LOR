@@ -2064,3 +2064,21 @@ h1, h2, h3, .brand-title, .section-banner h1 {
     .omni-tools-cluster { justify-content: flex-start; }
     .floating-tactical-dock { display: none; }
 }
+/* Убираем дублирующий плавающий док и дубли кнопок в верхней панели */
+.floating-tactical-dock,
+#btnOpenDatapad,
+.holo-omni-bar button:nth-child(4) {
+    display: none !important;
+}
+
+/* Прячем наложенную картинку-заглушку в правой колонке статьи, оставляя чистый текст */
+.article-view img[src^="data:image/svg+xml"]:not(:first-of-type),
+.article-right-col img[src^="data:image/svg+xml"],
+.article-hero img[src^="data:image/svg+xml"] {
+    display: none !important;
+}
+
+/* Делаем текст правой колонки статьи светлым и контрастным */
+.article-view, .article-content, .article-body, .article-right-col {
+    color: #ece6d8 !important;
+}
