@@ -2130,3 +2130,147 @@ h1, h2, h3, .brand-title, .section-banner h1 {
         grid-template-columns: 1fr !important;
     }
 }
+/* === ПОЛНАЯ ЗАЧИСТКА ЛИШНЕГО ДЕКОРА И СИНИХ ОБВОДОК === */
+
+/* Убираем синие рамки, тени, ауребеш-надписи, бегущие кодексы и дубли панелей */
+.aurebesh-deco,
+.hud-aurebesh-tag,
+.clearance-stamp,
+.holo-omni-bar,
+.timeline-bar,
+.floating-tactical-dock,
+.jedi-code-bar,
+.quote-banner,
+[class*="code-banner"],
+[class*="jedi-quote"] {
+    display: none !important;
+}
+
+/* Сбрасываем все кислотно-синие границы и свечения */
+* {
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
+.hud-visor-frame,
+.hud-bracket-card {
+    clip-path: none !important;
+    background-image: none !important;
+    border: 1px solid #262930 !important;
+}
+
+/* === НОВЫЙ ЧИСТЫЙ МИНИМАЛИСТИЧНЫЙ ДИЗАЙН === */
+body {
+    background: #0d0e11 !important;
+    color: #e4e4e7 !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.top-header {
+    background: #121418 !important;
+    border-bottom: 1px solid #272a30 !important;
+    padding: 14px 32px !important;
+    position: relative !important;
+    top: auto !important;
+}
+
+.main-tabs {
+    background: #0d0e11 !important;
+    border-bottom: 1px solid #272a30 !important;
+    padding: 12px 32px !important;
+    position: relative !important;
+    top: auto !important;
+    justify-content: flex-start !important;
+}
+
+.tab-btn {
+    background: #181a20 !important;
+    border: 1px solid #2a2d35 !important;
+    color: #a1a1aa !important;
+    border-radius: 6px !important;
+    padding: 8px 14px !important;
+}
+
+.tab-btn.active,
+.tab-btn:hover {
+    background: #e4e4e7 !important;
+    color: #0d0e11 !important;
+    border-color: #e4e4e7 !important;
+}
+
+/* === ИСПРАВЛЕНИЕ СЪЕХАВШЕГО ТЕКСТА В ЛЕВОЙ ЧАСТИ === */
+.content-wrapper,
+main,
+#articleModalBody,
+.article-view {
+    width: 100% !important;
+    max-width: 1380px !important;
+    margin: 0 auto !important;
+    padding: 24px 32px !important;
+    box-sizing: border-box !important;
+    display: block !important;
+}
+
+/* Сетка карточек на главной */
+.cards-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important;
+    gap: 20px !important;
+    width: 100% !important;
+}
+
+.cards-grid .card {
+    background: #14161b !important;
+    border: 1px solid #262930 !important;
+    border-radius: 8px !important;
+    width: 100% !important;
+}
+
+/* Внутренняя вёрстка открытой статьи: убираем сжатие в левый столбец */
+.article-view > div,
+#articleModalBody > div {
+    display: grid !important;
+    grid-template-columns: 280px 1fr !important;
+    gap: 32px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    align-items: start !important;
+}
+
+/* Если внутри статьи текст был сдвинут или ограничен по ширине */
+.article-view *,
+#articleModalBody * {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+/* Прячем лишнюю картинку-заглушку справа, оставляя только превью слева */
+.article-view > div > div:last-child img,
+#articleModalBody > div > div:last-child img {
+    display: none !important;
+}
+
+.article-view h1,
+.article-view h2,
+#articleModalBody h1,
+#articleModalBody h2 {
+    color: #ffffff !important;
+    font-size: 28px !important;
+    margin-top: 0 !important;
+}
+
+.article-view p,
+#articleModalBody p {
+    color: #d4d4d8 !important;
+    font-size: 16px !important;
+    line-height: 1.7 !important;
+}
+
+@media(max-width: 820px) {
+    .article-view > div,
+    #articleModalBody > div {
+        grid-template-columns: 1fr !important;
+    }
+}

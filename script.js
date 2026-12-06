@@ -9054,3 +9054,15 @@ applyHangarFactionLighting = function(item) {
         };
     }
 })();
+(function cleanDomDecorations() {
+    function stripJunk() {
+        document.querySelectorAll('.hud-visor-frame, .hud-bracket-card').forEach(el => {
+            el.classList.remove('hud-visor-frame', 'hud-bracket-card');
+        });
+        document.querySelectorAll('.aurebesh-deco, .clearance-stamp, .holo-omni-bar, .timeline-bar, .floating-tactical-dock').forEach(el => {
+            el.remove();
+        });
+    }
+    stripJunk();
+    new MutationObserver(stripJunk).observe(document.body, { childList: true, subtree: true });
+})();
