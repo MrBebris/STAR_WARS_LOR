@@ -3,36 +3,50 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Star Wars · Архив Галактики</title>
+  <title>Star Wars · Галактический Архив</title>
+
+  <!-- Шрифты: Orbitron для заголовков (космос), Inter для текста -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=Orbitron:wght@400..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+
+  <!-- Иконки -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Подключаем стили -->
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
+  <!-- Шапка сайта -->
   <header class="site-header">
     <div class="logo">
-      <i class="fas fa-star"></i> SW · АРХИВ
+      <i class="fas fa-jedi"></i>
+      <span>SW · АРХИВ</span>
     </div>
     <div class="search-wrap">
       <i class="fas fa-search"></i>
-      <input type="text" id="globalSearch" placeholder="Поиск по архиву...">
+      <input type="text" id="globalSearch" placeholder="Поиск по галактике...">
     </div>
   </header>
 
-  <main class="main-grid" id="categoryGrid"></main>
+  <!-- Сетка с главными категориями -->
+  <main class="main-grid" id="categoryGrid">
+    <!-- Сюда JavaScript будет выводить карточки с категориями -->
+  </main>
 
+  <!-- Модальное окно (подокно) для просмотра деталей -->
   <div class="modal-overlay" id="modalOverlay">
     <div class="modal-window" id="modalWindow">
       <button class="modal-close" id="modalClose" aria-label="Закрыть">
         <i class="fas fa-times"></i>
       </button>
-      <div id="modalContent"></div>
+      <div id="modalContent">
+        <!-- Содержимое модалки генерируется скриптом -->
+      </div>
     </div>
   </div>
 
+  <!-- Скрипт логики и данных -->
   <script src="script.js"></script>
 </body>
 </html>
