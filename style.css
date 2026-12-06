@@ -2082,3 +2082,51 @@ h1, h2, h3, .brand-title, .section-banner h1 {
 .article-view, .article-content, .article-body, .article-right-col {
     color: #ece6d8 !important;
 }
+/* Полноширинная двухколоночная сетка для открытой статьи */
+.content-wrapper, .article-view, #articleModalBody {
+    max-width: 1320px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 20px 28px !important;
+    box-sizing: border-box !important;
+}
+
+/* Возвращаем нормальное горизонтальное расположение колонок внутри статьи */
+.article-layout, .article-grid, .article-container, .article-split {
+    display: grid !important;
+    grid-template-columns: 320px 1fr !important;
+    gap: 32px !important;
+    align-items: start !important;
+    width: 100% !important;
+}
+
+/* Если колонки сделаны через flex */
+.article-view > div, #articleModalBody > div {
+    max-width: 100% !important;
+}
+
+/* Убираем наложенную картинку в правой части и делаем текст чётким */
+.article-right img, .article-main img, .article-banner-img {
+    display: none !important;
+}
+
+.article-right, .article-main, .article-body, .article-text {
+    width: 100% !important;
+    max-width: none !important;
+    color: #ece6d8 !important;
+    font-size: 16px !important;
+    line-height: 1.7 !important;
+}
+
+.article-right h1, .article-main h1, .article-right h2, .article-main h2 {
+    font-size: 32px !important;
+    color: #e89f3c !important;
+    margin-bottom: 16px !important;
+    opacity: 1 !important;
+}
+
+@media(max-width: 860px) {
+    .article-layout, .article-grid, .article-container, .article-split {
+        grid-template-columns: 1fr !important;
+    }
+}
