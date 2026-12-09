@@ -9741,3 +9741,127 @@ if (typeof MutationObserver !== 'undefined') {
         loadMasterModel(text, window.hangarScene, window.hangarCamera, false);
     };
 })();
+(function fixSceneReferenceAndRender() {
+    const MODELS_LIST = [
+        { re: /дуку/i, url: 'models/count_dooku_saber.glb', color: 0xff1a3c },
+        { re: /т[её]мн.*меч|darksaber/i, url: 'models/darksaber.glb', color: 0xf8fafc },
+        { re: /реван/i, url: 'models/darth_revan_saber.glb', color: 0xc084fc, isRevan: true },
+        { re: /мол/i, url: 'models/darth_maul_saber.glb', color: 0xff1a3c },
+        { re: /инквизитор/i, url: 'models/inquisitor_saber.glb', color: 0xff1a3c },
+        { re: /кайло/i, url: 'models/kylo_ren_saber.glb', color: 0xff1a3c },
+        { re: /вейдер/i, url: 'models/saber_vader.glb', color: 0xff1a3c },
+        { re: /энакин|джедайск|поколен/i, url: 'models/saber_anakin.glb', color: 0x38bdf8 },
+        { re: /люк/i, url: 'models/luke_skywalker_saber.glb', color: 0x22c55e },
+        { re: /винду/i, url: 'models/mace_windu_saber.glb', color: 0xc084fc },
+        { re: /рей/i, url: 'models/rey_yellow_saber.glb', color: 0xfacc15 },
+        { re: /сидиус|палпатин/i, url: 'models/sidious_saber.glb', color: 0xff1a3c },
+        { re: /x-wing|t-65|t-70/i, url: 'models/xwing.glb', color: 0x38bdf8, isShip: true }
+    ];
+
+    function clearMeshes(sc) {
+        if (!sc) return;
+        sc.children.filter(c => !c.isLight && !c.isCamera && c !== window.hangarPedestalGroup).forEach(t => sc.remove(t));
+    }
+
+    function addLights(sc) {
+        if (!sc || sc.userData.readyLights) return;
+        sc.userData.readyLights = true;
+        sc.add(new THREE.AmbientLight(0xffffff, 2.0));
+        const d = new THREE.DirectionalLight(0xffffff, 2.6);
+        d.position.set(5, 8, 6);
+        sc.add(d);
+    }
+
+    function fallbackSaber(hex) {
+        const g = new THREE.Group();
+        const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 1.0, 20), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 }));
+        hilt.position.y = -0.8;
+        const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 2.5, 16), new THREE.MeshBasicMaterial({ color: hex || 0x38bdf8 }));
+        blade.position.y = 1.0;
+        const core = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.48, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        core.position.y = 1.0;
+        g.add(hilt, blade, core);
+        g.rotation.z = 0.25;
+        return g;
+    }
+
+    function renderIntoScene(label, sc, cam, isModal) {
+        if (!sc || typeof THREE === 'undefined') return;
+        addLights(sc);
+        clearMeshes(sc);
+
+        const cfg = MODELS_LIST.find(m => m.re.test(label || ''));
+        const temp = fallbackSaber(cfg ? cfg.color : 0x38bdf8);
+        sc.add(temp);
+        if (isModal && typeof currentModelGroup !== 'undefined') currentModelGroup = temp;
+        if (!isModal && typeof hangarActiveGroup !== 'undefined') hangarActiveGroup = temp;
+
+        if (cam) {
+            cam.position.set(0, 0.4, 4.2);
+            cam.lookAt(0, 0, 0);
+        }
+
+        if (cfg && typeof THREE.GLTFLoader !== 'undefined') {
+            new THREE.GLTFLoader().load(cfg.url, function(gltf) {
+                clearMeshes(sc);
+                const root = gltf.scene;
+                const box = new THREE.Box3().setFromObject(root);
+                const size = box.getSize(new THREE.Vector3()).length();
+                const center = box.getCenter(new THREE.Vector3());
+
+                if (!cfg.isShip) {
+                    root.traverse(n => {
+                        if (n.isMesh && n.material) {
+                            const mName = ((n.name || '') + ' ' + (n.material.name || '')).toLowerCase();
+                            const isBlade = mName.includes('blade') || mName.includes('beam') || mName.includes('glow') || mName.includes('laser') || n.material.transparent;
+                            if (isBlade) {
+                                let c = cfg.color;
+                                if (cfg.isRevan) {
+                                    const nb = new THREE.Box3().setFromObject(n).getCenter(new THREE.Vector3());
+                                    c = (nb.x >= center.x) ? 0xc084fc : 0xff1a3c;
+                                }
+                                n.material = new THREE.MeshBasicMaterial({ color: c });
+                            } else {
+                                n.material = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.85, roughness: 0.25 });
+                            }
+                        }
+                    });
+                }
+
+                if (size > 0) {
+                    const s = 2.6 / size;
+                    root.scale.setScalar(s);
+                    root.position.sub(center.multiplyScalar(s));
+                }
+
+                const wrap = new THREE.Group();
+                wrap.add(root);
+                sc.add(wrap);
+                if (isModal && typeof currentModelGroup !== 'undefined') currentModelGroup = wrap;
+                if (!isModal && typeof hangarActiveGroup !== 'undefined') hangarActiveGroup = wrap;
+            });
+        }
+    }
+
+    window.load3DModel = function(val) {
+        if (typeof scene === 'undefined' || !scene) {
+            if (typeof initThreeScene === 'function') initThreeScene();
+        }
+        const sc = typeof scene !== 'undefined' ? scene : null;
+        const cam = typeof camera !== 'undefined' ? camera : null;
+        const sel = document.getElementById('modelSelect');
+        const text = (val || '') + ' ' + (sel && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : '');
+        const title = document.getElementById('viewer3DTitle');
+        if (title && sel && sel.selectedOptions[0]) title.textContent = sel.selectedOptions[0].textContent;
+        renderIntoScene(text, sc, cam, true);
+    };
+
+    window.loadHangar3DModel = function(item) {
+        const sc = typeof hangarScene !== 'undefined' ? hangarScene : null;
+        const cam = typeof hangarCamera !== 'undefined' ? hangarCamera : null;
+        const text = item ? (item.id + ' ' + item.name) : '';
+        const title = document.getElementById('hangarModelTitle');
+        if (title && item) title.textContent = item.name;
+        renderIntoScene(text, sc, cam, false);
+    };
+})();
