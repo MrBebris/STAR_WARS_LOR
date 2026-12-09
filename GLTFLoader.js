@@ -2661,7 +2661,7 @@ class GLTFParser {
 		} else {
 
 			this.textureLoader = new ImageBitmapLoader( this.options.manager );
-			this.textureLoader.setPriority( this.options.priority );
+			// this.textureLoader.setPriority( this.options.priority );
 			this.textureLoader.setCache( this.options.cache );
 
 		}
