@@ -9157,3 +9157,89 @@ if (typeof MutationObserver !== 'undefined') {
         }
     };
 })();
+(function universalGlbConnector() {
+    const KEYWORD_MODELS = [
+        { re: /дуку/i, url: 'models/count_dooku_saber.glb' },
+        { re: /т[её]мн.*меч|darksaber/i, url: 'models/darksaber.glb' },
+        { re: /реван/i, url: 'models/darth_revan_saber.glb' },
+        { re: /мол/i, url: 'models/darth_maul_saber.glb' },
+        { re: /инквизитор/i, url: 'models/inquisitor_saber.glb' },
+        { re: /кайло/i, url: 'models/kylo_ren_saber.glb' },
+        { re: /вейдер/i, url: 'models/saber_vader.glb' },
+        { re: /энакин|поколен/i, url: 'models/saber_anakin.glb' },
+        { re: /люк/i, url: 'models/luke_skywalker_saber.glb' },
+        { re: /винду/i, url: 'models/mace_windu_saber.glb' },
+        { re: /рей/i, url: 'models/rey_yellow_saber.glb' },
+        { re: /x-wing|t-65|t-70/i, url: 'models/xwing.glb' }
+    ];
+
+    function findGlbUrl(text) {
+        if (!text) return null;
+        const found = KEYWORD_MODELS.find(k => k.re.test(text));
+        return found ? found.url : null;
+    }
+
+    function setupStudioLight(sc) {
+        if (!sc || typeof THREE === 'undefined' || sc.userData.hasStudioLight) return;
+        sc.userData.hasStudioLight = true;
+        const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 2.4);
+        const dir1 = new THREE.DirectionalLight(0xffffff, 2.8);
+        dir1.position.set(5, 8, 6);
+        const dir2 = new THREE.DirectionalLight(0xffedd5, 2.0);
+        dir2.position.set(-5, -4, -6);
+        sc.add(hemi, dir1, dir2);
+    }
+
+    function renderGlb(url, sc, isModal) {
+        if (!url || !sc || typeof THREE === 'undefined' || !THREE.GLTFLoader) return;
+        setupStudioLight(sc);
+        console.log('[3D-Loader] Старт загрузки:', url);
+
+        new THREE.GLTFLoader().load(url, function(gltf) {
+            console.log('[3D-Loader] Готово:', url);
+            const model = gltf.scene;
+            const box = new THREE.Box3().setFromObject(model);
+            const size = box.getSize(new THREE.Vector3()).length();
+            const center = box.getCenter(new THREE.Vector3());
+            if (size > 0) {
+                const s = 2.6 / size;
+                model.scale.setScalar(s);
+                model.position.sub(center.multiplyScalar(s));
+            }
+            if (isModal && typeof currentModelGroup !== 'undefined' && currentModelGroup) sc.remove(currentModelGroup);
+            if (!isModal && typeof hangarActiveGroup !== 'undefined' && hangarActiveGroup) sc.remove(hangarActiveGroup);
+
+            const grp = new THREE.Group();
+            grp.add(model);
+            sc.add(grp);
+            if (isModal) window.currentModelGroup = grp;
+            else window.hangarActiveGroup = grp;
+        }, undefined, function(err) {
+            console.error('[3D-Loader] Ошибка:', url, err);
+        });
+    }
+
+    const _prevHangar = window.loadHangar3DModel;
+    window.loadHangar3DModel = function(item) {
+        if (typeof _prevHangar === 'function') {
+            try { _prevHangar(item); } catch (e) {}
+        }
+        const url = item && findGlbUrl(item.id + ' ' + item.name);
+        if (url && typeof hangarScene !== 'undefined' && hangarScene) {
+            renderGlb(url, hangarScene, false);
+        }
+    };
+
+    const _prevModal = window.load3DModel;
+    window.load3DModel = function(val) {
+        if (typeof _prevModal === 'function') {
+            try { _prevModal(val); } catch (e) {}
+        }
+        const sel = document.getElementById('modelSelect');
+        const label = sel && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : val;
+        const url = findGlbUrl(val + ' ' + label);
+        if (url && typeof scene !== 'undefined' && scene) {
+            renderGlb(url, scene, true);
+        }
+    };
+})();
