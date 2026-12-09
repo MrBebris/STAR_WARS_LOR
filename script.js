@@ -9865,13 +9865,13 @@ if (typeof MutationObserver !== 'undefined') {
         renderIntoScene(text, sc, cam, false);
     };
 })();
-(function realisticSabersAndAutoBlades() {
+(function safeGlbSaberLoader() {
     const MODELS_LIST = [
         { re: /дуку/i, url: 'models/count_dooku_saber.glb', color: 0xff1a3c },
         { re: /т[её]мн.*меч|darksaber/i, url: 'models/darksaber.glb', color: 0xf8fafc, isDark: true },
         { re: /реван/i, url: 'models/darth_revan_saber.glb', color: 0xc084fc, isRevan: true },
-        { re: /мол/i, url: 'models/darth_maul_saber.glb', color: 0xff1a3c, isDouble: true },
-        { re: /инквизитор/i, url: 'models/inquisitor_saber.glb', color: 0xff1a3c, isDouble: true },
+        { re: /мол/i, url: 'models/darth_maul_saber.glb', color: 0xff1a3c },
+        { re: /инквизитор/i, url: 'models/inquisitor_saber.glb', color: 0xff1a3c },
         { re: /кайло/i, url: 'models/kylo_ren_saber.glb', color: 0xff1a3c },
         { re: /вейдер/i, url: 'models/saber_vader.glb', color: 0xff1a3c },
         { re: /энакин|джедайск|поколен/i, url: 'models/saber_anakin.glb', color: 0x38bdf8 },
@@ -9890,49 +9890,31 @@ if (typeof MutationObserver !== 'undefined') {
     function addStudioLights(sc) {
         if (!sc || sc.userData.studioReady) return;
         sc.userData.studioReady = true;
-        sc.add(new THREE.AmbientLight(0xffffff, 1.4));
-        const key = new THREE.DirectionalLight(0xffffff, 2.4);
+        sc.add(new THREE.AmbientLight(0xffffff, 1.6));
+        const key = new THREE.DirectionalLight(0xffffff, 2.5);
         key.position.set(5, 8, 6);
-        const rim = new THREE.DirectionalLight(0x93c5fd, 1.6);
+        const rim = new THREE.DirectionalLight(0x93c5fd, 1.5);
         rim.position.set(-6, -3, -5);
-        const warm = new THREE.PointLight(0xffedd5, 1.5, 15);
-        warm.position.set(0, -3, 4);
-        sc.add(key, rim, warm);
+        sc.add(key, rim);
     }
 
     function createPlasmaBeam(length, radius, hexColor, isDark) {
         const beamGrp = new THREE.Group();
         const core = new THREE.Mesh(
-            new THREE.CylinderGeometry(radius * 0.48, radius * 0.52, length, 20),
+            new THREE.CylinderGeometry(radius * 0.45, radius * 0.5, length, 16),
             new THREE.MeshBasicMaterial({ color: isDark ? 0x090b10 : 0xffffff })
         );
-        const innerAura = new THREE.Mesh(
-            new THREE.CylinderGeometry(radius, radius * 1.05, length * 1.01, 24),
-            new THREE.MeshBasicMaterial({ color: hexColor, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false })
+        const aura = new THREE.Mesh(
+            new THREE.CylinderGeometry(radius, radius * 1.05, length * 1.01, 20),
+            new THREE.MeshBasicMaterial({ color: hexColor, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false })
         );
-        const outerHalo = new THREE.Mesh(
-            new THREE.CylinderGeometry(radius * 1.75, radius * 1.85, length * 1.02, 24),
-            new THREE.MeshBasicMaterial({ color: hexColor, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false })
-        );
-        beamGrp.add(core, innerAura, outerHalo);
+        beamGrp.add(core, aura);
         return beamGrp;
-    }
-
-    function enhanceExistingBladeMesh(mesh, hexColor, isDark) {
-        mesh.visible = true;
-        mesh.material = new THREE.MeshBasicMaterial({ color: hexColor, transparent: true, opacity: 0.82, blending: THREE.AdditiveBlending, depthWrite: false });
-        const core = mesh.clone();
-        core.scale.set(0.5, 0.99, 0.5);
-        core.material = new THREE.MeshBasicMaterial({ color: isDark ? 0x090b10 : 0xffffff });
-        const halo = mesh.clone();
-        halo.scale.set(1.65, 1.01, 1.65);
-        halo.material = new THREE.MeshBasicMaterial({ color: hexColor, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false });
-        mesh.add(core, halo);
     }
 
     function fallbackSaber(hex) {
         const g = new THREE.Group();
-        const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.95, 24), new THREE.MeshStandardMaterial({ color: 0x8b95a5, metalness: 0.88, roughness: 0.22 }));
+        const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.95, 24), new THREE.MeshStandardMaterial({ color: 0x8b95a5, metalness: 0.85, roughness: 0.25 }));
         hilt.position.y = -0.85;
         const beam = createPlasmaBeam(2.45, 0.052, hex || 0x38bdf8, false);
         beam.position.y = 0.85;
@@ -9959,76 +9941,82 @@ if (typeof MutationObserver !== 'undefined') {
 
         if (cfg && typeof THREE.GLTFLoader !== 'undefined') {
             new THREE.GLTFLoader().load(cfg.url, function(gltf) {
-                clearMeshes(sc);
                 const root = gltf.scene;
+                root.updateMatrixWorld(true);
                 const initBox = new THREE.Box3().setFromObject(root);
                 const initCenter = initBox.getCenter(new THREE.Vector3());
-                let foundBladeCount = 0;
+                const meshes = [];
+                root.traverse(n => { if (n.isMesh && n.material) meshes.push(n); });
 
+                let foundBlades = 0;
                 if (!cfg.isShip) {
-                    root.traverse(n => {
-                        if (n.isMesh && n.material) {
-                            const mName = ((n.name || '') + ' ' + (n.material.name || '')).toLowerCase();
-                            const hasGlow = n.material.emissive && (n.material.emissive.r > 0.15 || n.material.emissive.g > 0.15 || n.material.emissive.b > 0.15);
-                            const isBlade = mName.includes('blade') || mName.includes('beam') || mName.includes('glow') || mName.includes('laser') || mName.includes('saber_light') || n.material.transparent || hasGlow;
+                    meshes.forEach(n => {
+                        const mName = ((n.name || '') + ' ' + (n.material.name || '')).toLowerCase();
+                        const hasGlow = n.material.emissive && (n.material.emissive.r > 0.15 || n.material.emissive.g > 0.15 || n.material.emissive.b > 0.15);
+                        const isBlade = mName.includes('blade') || mName.includes('beam') || mName.includes('glow') || mName.includes('laser') || mName.includes('saber_light') || n.material.transparent || hasGlow;
 
-                            if (isBlade) {
-                                foundBladeCount++;
-                                let c = cfg.color;
-                                if (cfg.isRevan) {
-                                    const nb = new THREE.Box3().setFromObject(n).getCenter(new THREE.Vector3());
-                                    c = (nb.x >= initCenter.x) ? 0xc084fc : 0xff1a3c;
-                                }
-                                enhanceExistingBladeMesh(n, c, cfg.isDark);
-                            } else if (n.material.map) {
-                                n.material.metalness = 0.75;
-                                n.material.roughness = 0.28;
-                                n.material.needsUpdate = true;
-                            } else {
-                                const origColor = n.material.color ? n.material.color.getHex() : 0x71717a;
-                                const isWhiteOrEmpty = (origColor === 0xffffff || origColor === 0xcccccc);
-                                const partColor = cfg.hiltTint || (isWhiteOrEmpty ? (mName.includes('grip') || mName.includes('black') || mName.includes('dark') ? 0x1e293b : 0x94a3b8) : origColor);
-                                n.material = new THREE.MeshStandardMaterial({ color: partColor, metalness: 0.86, roughness: 0.24 });
+                        if (isBlade) {
+                            foundBlades++;
+                            let c = cfg.color;
+                            if (cfg.isRevan) {
+                                const nb = new THREE.Box3().setFromObject(n).getCenter(new THREE.Vector3());
+                                c = (nb.x >= initCenter.x) ? 0xc084fc : 0xff1a3c;
                             }
+                            n.visible = true;
+                            n.material = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+                            if (n.geometry) {
+                                const coreMesh = new THREE.Mesh(n.geometry, new THREE.MeshBasicMaterial({ color: cfg.isDark ? 0x090b10 : 0xffffff }));
+                                coreMesh.scale.set(0.52, 0.99, 0.52);
+                                n.add(coreMesh);
+                            }
+                        } else if (!n.material.map) {
+                            const origColor = n.material.color ? n.material.color.getHex() : 0x71717a;
+                            const isWhite = (origColor === 0xffffff || origColor === 0xcccccc);
+                            const partColor = cfg.hiltTint || (isWhite ? (mName.includes('grip') || mName.includes('black') || mName.includes('dark') ? 0x1e293b : 0x94a3b8) : origColor);
+                            n.material = new THREE.MeshStandardMaterial({ color: partColor, metalness: 0.85, roughness: 0.25 });
                         }
                     });
 
-                    const boxCheck = new THREE.Box3().setFromObject(root);
-                    const dim = boxCheck.getSize(new THREE.Vector3());
+                    const dim = initBox.getSize(new THREE.Vector3());
                     const maxAxis = Math.max(dim.x, dim.y, dim.z);
                     const minAxis = Math.max(0.001, Math.min(dim.x, dim.y, dim.z));
 
-                    if (foundBladeCount === 0 && (maxAxis / minAxis) < 5.5) {
-                        const beamLen = maxAxis * 2.6;
-                        const beamRad = minAxis * 0.26;
+                    if (foundBlades === 0 && maxAxis > 0 && (maxAxis / minAxis) < 5.5) {
+                        const beamLen = maxAxis * 2.5;
+                        const beamRad = Math.max(0.01, minAxis * 0.25);
                         const beam = createPlasmaBeam(beamLen, beamRad, cfg.color, cfg.isDark);
-
                         if (dim.x >= dim.y && dim.x >= dim.z) {
                             beam.rotation.z = -Math.PI / 2;
-                            beam.position.set(boxCheck.max.x + beamLen * 0.48, initCenter.y, initCenter.z);
-                        } else if (dim.z >= dim.x && dim.z >= dim.y) {beam.rotation.x = Math.PI / 2;
-                            beam.position.set(initCenter.x, initCenter.y, boxCheck.max.z + beamLen * 0.48);
+                            beam.position.set(initBox.max.x + beamLen * 0.48, initCenter.y, initCenter.z);
+                        } else if (dim.z >= dim.x && dim.z >= dim.y) {
+                            beam.rotation.x = Math.PI / 2;
+                            beam.position.set(initCenter.x, initCenter.y, initBox.max.z + beamLen * 0.48);
                         } else {
-                            beam.position.set(initCenter.x, boxCheck.max.y + beamLen * 0.48, initCenter.z);
+                            beam.position.set(initCenter.x, initBox.max.y + beamLen * 0.48, initCenter.z);
                         }
                         root.add(beam);
                     }
                 }
 
+                root.updateMatrixWorld(true);
                 const finalBox = new THREE.Box3().setFromObject(root);
                 const finalSize = finalBox.getSize(new THREE.Vector3()).length();
                 const finalCenter = finalBox.getCenter(new THREE.Vector3());
-                if (finalSize > 0) {
-                    const s = 2.7 / finalSize;
+
+                if (finalSize > 0 && isFinite(finalSize)) {
+                    const s = 2.6 / finalSize;
                     root.scale.setScalar(s);
                     root.position.sub(finalCenter.multiplyScalar(s));
                 }
 
+                clearMeshes(sc);
                 const wrap = new THREE.Group();
                 wrap.add(root);
                 sc.add(wrap);
                 if (isModal && typeof currentModelGroup !== 'undefined') currentModelGroup = wrap;
                 if (!isModal && typeof hangarActiveGroup !== 'undefined') hangarActiveGroup = wrap;
+            }, undefined, function(err) {
+                console.error('Ошибка загрузки GLB:', cfg.url, err);
             });
         }
     }
@@ -10044,12 +10032,14 @@ if (typeof MutationObserver !== 'undefined') {
         const title = document.getElementById('viewer3DTitle');
         if (title && sel && sel.selectedOptions && sel.selectedOptions[0]) title.textContent = sel.selectedOptions[0].textContent;
         renderIntoScene(text, sc, cam, true);
-    };window.loadHangar3DModel = function(item) {
-const sc = typeof hangarScene !== 'undefined' ? hangarScene : null;
-const cam = typeof hangarCamera !== 'undefined' ? hangarCamera : null;
-const text = item ? (item.id + ' ' + item.name) : '';
-const title = document.getElementById('hangarModelTitle');
-if (title && item) title.textContent = item.name;
-renderIntoScene(text, sc, cam, false);
-};
+    };
+
+    window.loadHangar3DModel = function(item) {
+        const sc = typeof hangarScene !== 'undefined' ? hangarScene : null;
+        const cam = typeof hangarCamera !== 'undefined' ? hangarCamera : null;
+        const text = item ? (item.id + ' ' + item.name) : '';
+        const title = document.getElementById('hangarModelTitle');
+        if (title && item) title.textContent = item.name;
+        renderIntoScene(text, sc, cam, false);
+    };
 })();
