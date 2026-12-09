@@ -9865,24 +9865,24 @@ if (typeof MutationObserver !== 'undefined') {
         renderIntoScene(text, sc, cam, false);
     };
 })();
-(function finalMaterialAndTextureFix() {
+(function canonicalSabersAndVertexSplit() {
     if (typeof URL !== 'undefined' && URL.revokeObjectURL) {
         URL.revokeObjectURL = function() {};
     }
 
-    const MODELS_LIST = [
-        { re: /дуку/i, url: 'models/count_dooku_saber.glb', color: 0xff1a3c },
-        { re: /т[её]мн.*меч|darksaber/i, url: 'models/darksaber.glb', color: 0xe2e8f0 },
-        { re: /реван/i, url: 'models/darth_revan_saber.glb', color: 0xc084fc, isRevan: true },
-        { re: /мол/i, url: 'models/darth_maul_saber.glb', color: 0xff1a3c },
-        { re: /инквизитор/i, url: 'models/inquisitor_saber.glb', color: 0xff1a3c },
-        { re: /кайло/i, url: 'models/kylo_ren_saber.glb', color: 0xff1a3c },
-        { re: /вейдер/i, url: 'models/saber_vader.glb', color: 0xff1a3c },
-        { re: /энакин|джедайск|поколен/i, url: 'models/saber_anakin.glb', color: 0x38bdf8 },
-        { re: /люк/i, url: 'models/luke_skywalker_saber.glb', color: 0x22c55e },
-        { re: /винду/i, url: 'models/mace_windu_saber.glb', color: 0xc084fc },
-        { re: /рей/i, url: 'models/rey_yellow_saber.glb', color: 0xfacc15 },
-        { re: /сидиус|палпатин/i, url: 'models/sidious_saber.glb', color: 0xff1a3c, goldHilt: true },
+    const SABER_PROFILES = [
+        { re: /дуку/i, url: 'models/count_dooku_saber.glb', blade: 0xff1a3c, hiltA: 0x94a3b8, hiltB: 0x18181b },
+        { re: /т[её]мн.*меч|darksaber/i, url: 'models/darksaber.glb', blade: 0xf8fafc, hiltA: 0x1e293b, hiltB: 0x090b10, isDark: true },
+        { re: /реван/i, url: 'models/darth_revan_saber.glb', blade: 0xc084fc, blade2: 0xff1a3c, hiltA: 0x475569, hiltB: 0x18181b, isRevan: true },
+        { re: /мол/i, url: 'models/darth_maul_saber.glb', blade: 0xff1a3c, hiltA: 0x94a3b8, hiltB: 0x1e293b, isDouble: true },
+        { re: /инквизитор/i, url: 'models/inquisitor_saber.glb', blade: 0xff1a3c, hiltA: 0x1e293b, hiltB: 0x7f1d1d, isDouble: true },
+        { re: /кайло/i, url: 'models/kylo_ren_saber.glb', blade: 0xff1a3c, hiltA: 0x1e293b, hiltB: 0x0f172a, isKylo: true },
+        { re: /вейдер/i, url: 'models/saber_vader.glb', blade: 0xff1a3c, hiltA: 0x94a3b8, hiltB: 0x111827 },
+        { re: /энакин|джедайск|поколен/i, url: 'models/saber_anakin.glb', blade: 0x38bdf8, hiltA: 0xcbd5e1, hiltB: 0x18181b },
+        { re: /люк/i, url: 'models/luke_skywalker_saber.glb', blade: 0x22c55e, hiltA: 0xcbd5e1, hiltB: 0x18181b, hiltGold: 0xd4af37 },
+        { re: /винду/i, url: 'models/mace_windu_saber.glb', blade: 0xc084fc, hiltA: 0xd4d4d8, hiltB: 0x18181b, hiltGold: 0xd4af37 },
+        { re: /рей/i, url: 'models/rey_yellow_saber.glb', blade: 0xfacc15, hiltA: 0x334155, hiltB: 0xc2b280 },
+        { re: /сидиус|палпатин/i, url: 'models/sidious_saber.glb', blade: 0xff1a3c, hiltA: 0xd4af37, hiltB: 0x1e293b },
         { re: /x-wing|t-65|t-70/i, url: 'models/xwing.glb', isShip: true }
     ];
 
@@ -9894,19 +9894,78 @@ if (typeof MutationObserver !== 'undefined') {
     function addLights(sc) {
         if (!sc || sc.userData.cleanLightsReady) return;
         sc.userData.cleanLightsReady = true;
-        sc.add(new THREE.AmbientLight(0xffffff, 1.3));
-        const d1 = new THREE.DirectionalLight(0xffffff, 2.2);
+        sc.add(new THREE.AmbientLight(0xffffff, 1.35));
+        const d1 = new THREE.DirectionalLight(0xffffff, 2.3);
         d1.position.set(5, 8, 6);
         const d2 = new THREE.DirectionalLight(0x94a3b8, 1.4);
         d2.position.set(-5, -4, -6);
         sc.add(d1, d2);
     }
 
-    function loadStyledGlb(label, sc, cam, isModal) {
+    function makeGlowingBlade(len, rad, hex, isDark) {
+        const g = new THREE.Group();
+        const core = new THREE.Mesh(
+            new THREE.CylinderGeometry(rad * 0.45, rad * 0.5, len * 0.99, 16),
+            new THREE.MeshBasicMaterial({ color: isDark ? 0x090b10 : 0xffffff })
+        );
+        const aura = new THREE.Mesh(
+            new THREE.CylinderGeometry(rad, rad * 1.05, len, 20),
+            new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        g.add(core, aura);
+        return g;
+    } function splitSingleMeshByVertexColor(mesh, cfg, totalBox) {
+        const geom = mesh.geometry;
+        if (!geom || !geom.attributes || !geom.attributes.position) return false;
+        const pos = geom.attributes.position;
+        const count = pos.count;
+        const colors = new Float32Array(count * 3);
+
+        const dim = totalBox.getSize(new THREE.Vector3());
+        const center = totalBox.getCenter(new THREE.Vector3());
+        const axis = (dim.x >= dim.y && dim.x >= dim.z) ? 'x' : ((dim.z >= dim.x && dim.z >= dim.y) ? 'z' : 'y');
+        const minVal = totalBox.min[axis];
+        const maxVal = totalBox.max[axis];
+        const span = Math.max(0.0001, maxVal - minVal);
+
+        const v = new THREE.Vector3();
+        const cHilt1 = new THREE.Color(cfg.hiltA || 0x94a3b8);
+        const cHilt2 = new THREE.Color(cfg.hiltB || 0x18181b);
+        const cBlade1 = new THREE.Color(cfg.blade);
+        const cBlade2 = new THREE.Color(cfg.blade2 || cfg.blade);
+
+        for (let i = 0; i < count; i++) {
+            v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+            const ratio = (v[axis] - minVal) / span;
+            const isBladeZone = ratio > 0.28;
+            let chosen = cHilt1;
+
+            if (isBladeZone) {
+                if (cfg.isRevan) {
+                    chosen = (v.x < center.x) ? cBlade1 : cBlade2;
+                } else {
+                    chosen = cBlade1;
+                }
+            } else {
+                chosen = (Math.floor(ratio * 40) % 2 === 0) ? cHilt1 : cHilt2;
+            }
+            colors[i * 3] = chosen.r;
+            colors[i * 3 + 1] = chosen.g;
+            colors[i * 3 + 2] = chosen.b;
+        }
+
+        geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        mesh.material = new THREE.MeshStandardMaterial({
+            vertexColors: true,
+            metalness: 0.45,
+            roughness: 0.32
+        });
+        return true;
+    }function renderCanonicalGlb(label, sc, cam, isModal) {
         if (!sc || typeof THREE === 'undefined') return;
         addLights(sc);
 
-        const cfg = MODELS_LIST.find(m => m.re.test(label || ''));
+        const cfg = SABER_PROFILES.find(m => m.re.test(label || ''));
         if (!cfg || typeof THREE.GLTFLoader === 'undefined') return;
 
         if (cam) {
@@ -9918,65 +9977,90 @@ if (typeof MutationObserver !== 'undefined') {
             clearMeshes(sc);
             const root = gltf.scene;
             root.updateMatrixWorld(true);
+
             const box = new THREE.Box3().setFromObject(root);
-            const size = box.getSize(new THREE.Vector3()).length();
+            const dim = box.getSize(new THREE.Vector3());
             const center = box.getCenter(new THREE.Vector3());
-            const maxModelDim = Math.max(box.getSize(new THREE.Vector3()).x, box.getSize(new THREE.Vector3()).y, box.getSize(new THREE.Vector3()).z);
+            const maxDim = Math.max(dim.x, dim.y, dim.z);
+            const minDim = Math.max(0.0001, Math.min(dim.x, dim.y, dim.z));
 
-            let meshIndex = 0;
-            root.traverse(n => {
-                if (n.isMesh && n.material) {
-                    meshIndex++;
-                    const mName = ((n.name || '') + ' ' + (n.material.name || '')).toLowerCase();
-                    const nDim = new THREE.Box3().setFromObject(n).getSize(new THREE.Vector3());
-                    const nMax = Math.max(nDim.x, nDim.y, nDim.z);
-                    const nMin = Math.max(0.0001, Math.min(nDim.x, nDim.y, nDim.z));
+            const meshes = [];
+            root.traverse(n => { if (n.isMesh && n.material) meshes.push(n); });
 
-                    const isBlade = !cfg.isShip && (
-                        /blade|beam|glow|laser|plasma|light|core/i.test(mName) ||
-                        n.material.transparent ||
-                        (nMax > maxModelDim * 0.52 && (nMax / nMin) > 10)
-                    );
+            let hasBladeMesh = false;
 
-                    if (isBlade && cfg.color) {
-                        let c = cfg.color;
-                        if (cfg.isRevan) {
-                            const nb = new THREE.Box3().setFromObject(n).getCenter(new THREE.Vector3());
-                            c = (nb.x >= center.x) ? 0xc084fc : 0xff1a3c;
-                        }
-                        n.material = new THREE.MeshBasicMaterial({ color: c });
-                    } else {const hasValidTexture = n.material.map && n.material.map.image && n.material.map.image.width > 0;
-                        if (!hasValidTexture) {
-                            const origHex = n.material.color ? n.material.color.getHex() : 0xffffff;
-                            const isPlainWhite = (origHex > 0xdcdcdc);
-                            let shade = origHex;
-                            if (isPlainWhite) {
-                                if (cfg.isShip) {
-                                    shade = (meshIndex % 3 === 0) ? 0xb91c1c : ((meshIndex % 2 === 0) ? 0x64748b : 0xcbd5e1);
-                                } else if (cfg.goldHilt) {
-                                    shade = (meshIndex % 2 === 0) ? 0xd4af37 : 0x1e293b;
-                                } else {
-                                    shade = (/grip|black|dark|rubber|button|switch/i.test(mName) || meshIndex % 2 === 0) ? 0x1e293b : 0x71717a;
-                                }
+            if (!cfg.isShip) {
+                if (meshes.length === 1 && (maxDim / minDim) > 7.5) {
+                    splitSingleMeshByVertexColor(meshes[0], cfg, box);
+                    hasBladeMesh = true;
+                } else {
+                    meshes.forEach((n, idx) => {
+                        const mName = ((n.name || '') + ' ' + (n.material.name || '')).toLowerCase();
+                        const nDim = new THREE.Box3().setFromObject(n).getSize(new THREE.Vector3());
+                        const nMax = Math.max(nDim.x, nDim.y, nDim.z);
+                        const nMin = Math.max(0.0001, Math.min(nDim.x, nDim.y, nDim.z));
+                        const isBlade = (/blade|beam|glow|laser|plasma|light/i.test(mName) || n.material.transparent || (nMax > maxDim * 0.55 && (nMax / nMin) > 10));
+
+                        if (isBlade) {
+                            hasBladeMesh = true;
+                            let c = cfg.blade;
+                            if (cfg.isRevan) {
+                                const nb = new THREE.Box3().setFromObject(n).getCenter(new THREE.Vector3());
+                                c = (nb.x < center.x) ? cfg.blade : cfg.blade2;
                             }
-                            n.material = new THREE.MeshStandardMaterial({
-                                color: shade,
-                                metalness: 0.55,
-                                roughness: 0.35
-                            });
+                            n.material = new THREE.MeshBasicMaterial({ color: c });
                         } else {
-                            n.material.metalness = 0.45;
-                            n.material.roughness = 0.38;
-                            n.material.needsUpdate = true;
+                            const hasTex = n.material.map && n.material.map.image && n.material.map.image.width > 0;
+                            if (!hasTex) {
+                                let shade = cfg.hiltA || 0x94a3b8;
+                                if (/grip|black|dark|rubber|switch|button|stripe|rib/i.test(mName) || idx % 2 === 1) {
+                                    shade = cfg.hiltB || 0x18181b;
+                                } else if (cfg.hiltGold && (/gold|brass|electrum|ring|accent/i.test(mName) || idx % 3 === 0)) {
+                                    shade = cfg.hiltGold;
+                                }
+                                n.material = new THREE.MeshStandardMaterial({ color: shade, metalness: 0.65, roughness: 0.28 });
+                            } else {
+                                n.material.metalness = 0.45;
+                                n.material.roughness = 0.35;
+                                n.material.needsUpdate = true;
+                            }
                         }
-                    }
+                    });
                 }
-            });
 
-            if (size > 0 && isFinite(size)) {
-                const s = 2.6 / size;
+                if (!hasBladeMesh && maxDim > 0 && (maxDim / minDim) < 6.5) {
+                    const bLen = maxDim * 2.5;
+                    const bRad = Math.max(0.01, minDim * 0.22);
+                    const mainBeam = makeGlowingBlade(bLen, bRad, cfg.blade, cfg.isDark);
+
+                    if (dim.x >= dim.y && dim.x >= dim.z) {
+                        mainBeam.rotation.z = -Math.PI / 2;
+                        mainBeam.position.set(box.max.x + bLen * 0.48, center.y, center.z);
+                        if (cfg.isKylo) {const q1 = makeGlowingBlade(bLen * 0.26, bRad * 0.75, cfg.blade, false);
+                            q1.position.set(box.max.x - maxDim * 0.12, center.y + minDim * 0.65, center.z);
+                            const q2 = makeGlowingBlade(bLen * 0.26, bRad * 0.75, cfg.blade, false);
+                            q2.position.set(box.max.x - maxDim * 0.12, center.y - minDim * 0.65, center.z);
+                            root.add(q1, q2);
+                        }
+                    } else if (dim.z >= dim.x && dim.z >= dim.y) {
+                        mainBeam.rotation.x = Math.PI / 2;
+                        mainBeam.position.set(center.x, center.y, box.max.z + bLen * 0.48);
+                    } else {
+                        mainBeam.position.set(center.x, box.max.y + bLen * 0.48, center.z);
+                    }
+                    root.add(mainBeam);
+                }
+            }
+
+            root.updateMatrixWorld(true);
+            const finalBox = new THREE.Box3().setFromObject(root);
+            const finalSize = finalBox.getSize(new THREE.Vector3()).length();
+            const finalCenter = finalBox.getCenter(new THREE.Vector3());
+
+            if (finalSize > 0 && isFinite(finalSize)) {
+                const s = 2.6 / finalSize;
                 root.scale.setScalar(s);
-                root.position.sub(center.multiplyScalar(s));
+                root.position.sub(finalCenter.multiplyScalar(s));
             }
 
             const wrap = new THREE.Group();
@@ -9992,14 +10076,14 @@ if (typeof MutationObserver !== 'undefined') {
     window.load3DModel = function(val) {
         const sel = document.getElementById('modelSelect');
         const text = (val || '') + ' ' + (sel && sel.selectedOptions && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : '');
-        const cfg = MODELS_LIST.find(m => m.re.test(text));
+        const cfg = SABER_PROFILES.find(m => m.re.test(text));
         if (cfg) {
             if (typeof scene === 'undefined' || !scene) {
                 if (typeof initThreeScene === 'function') initThreeScene();
             }
             const title = document.getElementById('viewer3DTitle');
             if (title && sel && sel.selectedOptions && sel.selectedOptions[0]) title.textContent = sel.selectedOptions[0].textContent;
-            loadStyledGlb(text, typeof scene !== 'undefined' ? scene : null, typeof camera !== 'undefined' ? camera : null, true);
+            renderCanonicalGlb(text, typeof scene !== 'undefined' ? scene : null, typeof camera !== 'undefined' ? camera : null, true);
             return;
         }
         if (typeof _origModal === 'function') _origModal(val);
@@ -10008,11 +10092,11 @@ if (typeof MutationObserver !== 'undefined') {
     const _origHangar = window.loadHangar3DModel;
     window.loadHangar3DModel = function(item) {
         const text = item ? (item.id + ' ' + item.name) : '';
-        const cfg = MODELS_LIST.find(m => m.re.test(text));
+        const cfg = SABER_PROFILES.find(m => m.re.test(text));
         if (cfg) {
             const title = document.getElementById('hangarModelTitle');
             if (title && item) title.textContent = item.name;
-            loadStyledGlb(text, typeof hangarScene !== 'undefined' ? hangarScene : null, typeof hangarCamera !== 'undefined' ? hangarCamera : null, false);
+            renderCanonicalGlb(text, typeof hangarScene !== 'undefined' ? hangarScene : null, typeof hangarCamera !== 'undefined' ? hangarCamera : null, false);
             return;
         }
         if (typeof _origHangar === 'function') _origHangar(item);
