@@ -9865,24 +9865,24 @@ if (typeof MutationObserver !== 'undefined') {
         renderIntoScene(text, sc, cam, false);
     };
 })();
-(function canonicalSabersAndVertexSplit() {
+(function exactSabersAndHiltFix() {
     if (typeof URL !== 'undefined' && URL.revokeObjectURL) {
         URL.revokeObjectURL = function() {};
     }
 
     const SABER_PROFILES = [
-        { re: /дуку/i, url: 'models/count_dooku_saber.glb', blade: 0xff1a3c, hiltA: 0x94a3b8, hiltB: 0x18181b },
-        { re: /т[её]мн.*меч|darksaber/i, url: 'models/darksaber.glb', blade: 0xf8fafc, hiltA: 0x1e293b, hiltB: 0x090b10, isDark: true },
-        { re: /реван/i, url: 'models/darth_revan_saber.glb', blade: 0xc084fc, blade2: 0xff1a3c, hiltA: 0x475569, hiltB: 0x18181b, isRevan: true },
-        { re: /мол/i, url: 'models/darth_maul_saber.glb', blade: 0xff1a3c, hiltA: 0x94a3b8, hiltB: 0x1e293b, isDouble: true },
-        { re: /инквизитор/i, url: 'models/inquisitor_saber.glb', blade: 0xff1a3c, hiltA: 0x1e293b, hiltB: 0x7f1d1d, isDouble: true },
-        { re: /кайло/i, url: 'models/kylo_ren_saber.glb', blade: 0xff1a3c, hiltA: 0x1e293b, hiltB: 0x0f172a, isKylo: true },
-        { re: /вейдер/i, url: 'models/saber_vader.glb', blade: 0xff1a3c, hiltA: 0x94a3b8, hiltB: 0x111827 },
+        { re: /дуку/i, url: 'models/count_dooku_saber.glb', blade: 0xff1a3c, hiltA: 0x9ca3af, hiltB: 0x18181b },
+        { re: /т[её]мн.*меч|darksaber/i, url: 'models/darksaber.glb', blade: 0xf8fafc, hiltA: 0x27272a, hiltB: 0x090b10, isDark: true },
+        { re: /реван/i, url: 'models/darth_revan_saber.glb', bladeLeft: 0xc084fc, bladeRight: 0xff1a3c, hiltA: 0x52525b, hiltB: 0x18181b, isRevan: true },
+        { re: /мол/i, url: 'models/darth_maul_saber.glb', blade: 0xff1a3c, hiltA: 0x9ca3af, hiltB: 0x18181b, isDouble: true },
+        { re: /инквизитор/i, url: 'models/inquisitor_saber.glb', blade: 0xff1a3c, hiltA: 0x27272a, hiltB: 0x7f1d1d, isDouble: true },
+        { re: /кайло/i, url: 'models/kylo_ren_saber.glb', blade: 0xff1a3c, hiltA: 0x27272a, hiltB: 0x0f172a, isKylo: true },
+        { re: /вейдер/i, url: 'models/saber_vader.glb', blade: 0xff1a3c, hiltA: 0x9ca3af, hiltB: 0x111827 },
         { re: /энакин|джедайск|поколен/i, url: 'models/saber_anakin.glb', blade: 0x38bdf8, hiltA: 0xcbd5e1, hiltB: 0x18181b },
-        { re: /люк/i, url: 'models/luke_skywalker_saber.glb', blade: 0x22c55e, hiltA: 0xcbd5e1, hiltB: 0x18181b, hiltGold: 0xd4af37 },
-        { re: /винду/i, url: 'models/mace_windu_saber.glb', blade: 0xc084fc, hiltA: 0xd4d4d8, hiltB: 0x18181b, hiltGold: 0xd4af37 },
-        { re: /рей/i, url: 'models/rey_yellow_saber.glb', blade: 0xfacc15, hiltA: 0x334155, hiltB: 0xc2b280 },
-        { re: /сидиус|палпатин/i, url: 'models/sidious_saber.glb', blade: 0xff1a3c, hiltA: 0xd4af37, hiltB: 0x1e293b },
+        { re: /люк/i, url: 'models/luke_skywalker_saber.glb', blade: 0x22c55e, hiltA: 0xcbd5e1, hiltB: 0x18181b, hiltGold: 0xc5a059 },
+        { re: /винду/i, url: 'models/mace_windu_saber.glb', blade: 0xc084fc, hiltA: 0xd4d4d8, hiltB: 0x18181b, hiltGold: 0xc5a059 },
+        { re: /рей/i, url: 'models/rey_yellow_saber.glb', blade: 0xfacc15, hiltA: 0x334155, hiltB: 0xb8a98a },
+        { re: /сидиус|палпатин/i, url: 'models/sidious_saber.glb', blade: 0xff1a3c, hiltA: 0xc5a059, hiltB: 0x1f242d, isSidious: true },
         { re: /x-wing|t-65|t-70/i, url: 'models/xwing.glb', isShip: true }
     ];
 
@@ -9894,10 +9894,10 @@ if (typeof MutationObserver !== 'undefined') {
     function addLights(sc) {
         if (!sc || sc.userData.cleanLightsReady) return;
         sc.userData.cleanLightsReady = true;
-        sc.add(new THREE.AmbientLight(0xffffff, 1.35));
-        const d1 = new THREE.DirectionalLight(0xffffff, 2.3);
+        sc.add(new THREE.AmbientLight(0xffffff, 1.4));
+        const d1 = new THREE.DirectionalLight(0xffffff, 2.2);
         d1.position.set(5, 8, 6);
-        const d2 = new THREE.DirectionalLight(0x94a3b8, 1.4);
+        const d2 = new THREE.DirectionalLight(0x94a3b8, 1.5);
         d2.position.set(-5, -4, -6);
         sc.add(d1, d2);
     }
@@ -9914,54 +9914,82 @@ if (typeof MutationObserver !== 'undefined') {
         );
         g.add(core, aura);
         return g;
-    } function splitSingleMeshByVertexColor(mesh, cfg, totalBox) {
-        const geom = mesh.geometry;
-        if (!geom || !geom.attributes || !geom.attributes.position) return false;
-        const pos = geom.attributes.position;
-        const count = pos.count;
-        const colors = new Float32Array(count * 3);
+    }
 
-        const dim = totalBox.getSize(new THREE.Vector3());
-        const center = totalBox.getCenter(new THREE.Vector3());
+    function paintCombinedMesh(mesh, cfg, mBox, rootCenter) {
+        const geom = mesh.geometry;
+        if (!geom || !geom.attributes || !geom.attributes.position) return;
+        const pos = geom.attributes.position;
+        const colors = new Float32Array(pos.count * 3);
+
+        const dim = mBox.getSize(new THREE.Vector3());
         const axis = (dim.x >= dim.y && dim.x >= dim.z) ? 'x' : ((dim.z >= dim.x && dim.z >= dim.y) ? 'z' : 'y');
-        const minVal = totalBox.min[axis];
-        const maxVal = totalBox.max[axis];
-        const span = Math.max(0.0001, maxVal - minVal);
+        const minV = mBox.min[axis];
+        const maxV = mBox.max[axis];
+        const span = Math.max(0.0001, maxV - minV);
 
         const v = new THREE.Vector3();
-        const cHilt1 = new THREE.Color(cfg.hiltA || 0x94a3b8);
-        const cHilt2 = new THREE.Color(cfg.hiltB || 0x18181b);
-        const cBlade1 = new THREE.Color(cfg.blade);
-        const cBlade2 = new THREE.Color(cfg.blade2 || cfg.blade);
+        let spreadMin = 0, spreadMax = 0;
+        const mCenter = mBox.getCenter(new THREE.Vector3());
 
-        for (let i = 0; i < count; i++) {
+        for (let i = 0; i < pos.count; i++) {
             v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
-            const ratio = (v[axis] - minVal) / span;
-            const isBladeZone = ratio > 0.28;
-            let chosen = cHilt1;
+            const r = (v[axis] - minV) / span;
+            const dist = v.distanceTo(mCenter);
+            if (r < 0.15) spreadMin = Math.max(spreadMin,dist);
+            if (r > 0.85) spreadMax = Math.max(spreadMax, dist);
+        }
 
-            if (isBladeZone) {
+        const hiltAtMin = spreadMin >= spreadMax;
+        const cH1 = new THREE.Color(cfg.hiltA || 0x9ca3af);
+        const cH2 = new THREE.Color(cfg.hiltB || 0x18181b);
+        const cB1 = new THREE.Color(cfg.bladeLeft || cfg.blade);
+        const cB2 = new THREE.Color(cfg.bladeRight || cfg.blade);
+
+        for (let i = 0; i < pos.count; i++) {
+            v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+            const rawR = (v[axis] - minV) / span;
+            const r = hiltAtMin ? rawR : (1 - rawR);
+            let col = cH1;
+
+            if (r > 0.27) {
                 if (cfg.isRevan) {
-                    chosen = (v.x < center.x) ? cBlade1 : cBlade2;
+                    col = (v.x < rootCenter.x) ? cB1 : cB2;
                 } else {
-                    chosen = cBlade1;
+                    col = cB1;
                 }
             } else {
-                chosen = (Math.floor(ratio * 40) % 2 === 0) ? cHilt1 : cHilt2;
+                col = (Math.floor(r * 36) % 2 === 0) ? cH1 : cH2;
             }
-            colors[i * 3] = chosen.r;
-            colors[i * 3 + 1] = chosen.g;
-            colors[i * 3 + 2] = chosen.b;
+            colors[i * 3] = col.r;
+            colors[i * 3 + 1] = col.g;
+            colors[i * 3 + 2] = col.b;
         }
 
         geom.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-        mesh.material = new THREE.MeshStandardMaterial({
-            vertexColors: true,
-            metalness: 0.45,
-            roughness: 0.32
+        mesh.material = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.35, roughness: 0.35 });
+    }function detectWiderEnd(root, box, axis) {
+        let minW = 0, maxW = 0;
+        const span = Math.max(0.0001, box.max[axis] - box.min[axis]);
+        const c = box.getCenter(new THREE.Vector3());
+        const v = new THREE.Vector3();
+
+        root.traverse(n => {
+            if (n.isMesh && n.geometry && n.geometry.attributes.position) {
+                const p = n.geometry.attributes.position;
+                for (let i = 0; i < p.count; i += 3) {
+                    v.fromBufferAttribute(p, i).applyMatrix4(n.matrixWorld);
+                    const r = (v[axis] - box.min[axis]) / span;
+                    const perp = (axis === 'x') ? Math.hypot(v.y - c.y, v.z - c.z) : Math.hypot(v.x - c.x, v.z - c.z);
+                    if (r < 0.22) minW = Math.max(minW, perp);
+                    if (r > 0.78) maxW = Math.max(maxW, perp);
+                }
+            }
         });
-        return true;
-    }function renderCanonicalGlb(label, sc, cam, isModal) {
+        return (minW > maxW * 1.15) ? -1 : 1;
+    }
+
+    function renderCanonicalGlb(label, sc, cam, isModal) {
         if (!sc || typeof THREE === 'undefined') return;
         addLights(sc);
 
@@ -9984,69 +10012,76 @@ if (typeof MutationObserver !== 'undefined') {
             const maxDim = Math.max(dim.x, dim.y, dim.z);
             const minDim = Math.max(0.0001, Math.min(dim.x, dim.y, dim.z));
 
-            const meshes = [];
-            root.traverse(n => { if (n.isMesh && n.material) meshes.push(n); });
-
-            let hasBladeMesh = false;
+            let hasBlade = false;
 
             if (!cfg.isShip) {
-                if (meshes.length === 1 && (maxDim / minDim) > 7.5) {
-                    splitSingleMeshByVertexColor(meshes[0], cfg, box);
-                    hasBladeMesh = true;
-                } else {
-                    meshes.forEach((n, idx) => {
-                        const mName = ((n.name || '') + ' ' + (n.material.name || '')).toLowerCase();
-                        const nDim = new THREE.Box3().setFromObject(n).getSize(new THREE.Vector3());
-                        const nMax = Math.max(nDim.x, nDim.y, nDim.z);
-                        const nMin = Math.max(0.0001, Math.min(nDim.x, nDim.y, nDim.z));
-                        const isBlade = (/blade|beam|glow|laser|plasma|light/i.test(mName) || n.material.transparent || (nMax > maxDim * 0.55 && (nMax / nMin) > 10));
+                let idx = 0;
+                root.traverse(n => {
+                    if (!n.isMesh || !n.material) return;
+                    idx++;
+                    const mName = ((n.name || '') + ' ' + (n.material.name || '')).toLowerCase();
+                    const nBox = new THREE.Box3().setFromObject(n);
+                    const nDim = nBox.getSize(new THREE.Vector3());
+                    const nMax = Math.max(nDim.x, nDim.y, nDim.z);
+                    const nMin = Math.max(0.0001, Math.min(nDim.x, nDim.y, nDim.z));
 
-                        if (isBlade) {
-                            hasBladeMesh = true;
-                            let c = cfg.blade;
-                            if (cfg.isRevan) {
-                                const nb = new THREE.Box3().setFromObject(n).getCenter(new THREE.Vector3());
-                                c = (nb.x < center.x) ? cfg.blade : cfg.blade2;
-                            }
-                            n.material = new THREE.MeshBasicMaterial({ color: c });
-                        } else {
-                            const hasTex = n.material.map && n.material.map.image && n.material.map.image.width > 0;
-                            if (!hasTex) {
-                                let shade = cfg.hiltA || 0x94a3b8;
-                                if (/grip|black|dark|rubber|switch|button|stripe|rib/i.test(mName) || idx % 2 === 1) {
-                                    shade = cfg.hiltB || 0x18181b;
-                                } else if (cfg.hiltGold && (/gold|brass|electrum|ring|accent/i.test(mName) || idx % 3 === 0)) {
-                                    shade = cfg.hiltGold;
-                                }
-                                n.material = new THREE.MeshStandardMaterial({ color: shade, metalness: 0.65, roughness: 0.28 });
-                            } else {
-                                n.material.metalness = 0.45;
-                                n.material.roughness = 0.35;
-                                n.material.needsUpdate = true;
-                            }
+                    const isCombinedMesh = (nMax > maxDim * 0.75) && ((nMax / nMin) > 8.5) && (n.geometry.attributes.position.count > 120);
+                    const isPureBlade = /blade|beam|glow|laser|plasma|light/i.test(mName) || n.material.transparent;
+
+                    if (isCombinedMesh) {
+                        paintCombinedMesh(n, cfg, nBox, center);
+                        hasBlade = true;
+                    } else if (isPureBlade) {
+                        hasBlade = true;
+                        let c = cfg.blade;
+                        if (cfg.isRevan) {
+                            const nb = nBox.getCenter(new THREE.Vector3());
+                            c = (nb.x < center.x) ? cfg.bladeLeft : cfg.bladeRight;
                         }
-                    });
-                }
+                        n.material = new THREE.MeshBasicMaterial({ color: c });
+                    } else {
+                        const hasTex = !cfg.isSidious && n.material.map && n.material.map.image && n.material.map.image.width > 0;
+                        if (!hasTex) {
+                            let shade = cfg.hiltA || 0x9ca3af;
+                            if (/grip|black|dark|rubber|switch|button|stripe|rib/i.test(mName) || idx % 2 === 1) {
+                                shade = cfg.hiltB || 0x18181b;
+                            } else if (cfg.hiltGold && idx % 3 === 0) {
+                                shade = cfg.hiltGold;
+                            }
+                            n.material = new THREE.MeshStandardMaterial({ color: shade, metalness: 0.35, roughness: 0.32 });} else {
+                            n.material.metalness = 0.35;
+                            n.material.roughness = 0.38;
+                            n.material.needsUpdate = true;
+                        }
+                    }
+                });
 
-                if (!hasBladeMesh && maxDim > 0 && (maxDim / minDim) < 6.5) {
+                if (!hasBlade && maxDim > 0 && (maxDim / minDim) < 6.5) {
+                    const axis = (dim.x >= dim.y && dim.x >= dim.z) ? 'x' : ((dim.z >= dim.x && dim.z >= dim.y) ? 'z' : 'y');
+                    const dir = detectWiderEnd(root, box, axis);
                     const bLen = maxDim * 2.5;
-                    const bRad = Math.max(0.01, minDim * 0.22);
+                    const bRad = Math.max(0.01, minDim * 0.2);
                     const mainBeam = makeGlowingBlade(bLen, bRad, cfg.blade, cfg.isDark);
 
-                    if (dim.x >= dim.y && dim.x >= dim.z) {
+                    if (axis === 'x') {
                         mainBeam.rotation.z = -Math.PI / 2;
-                        mainBeam.position.set(box.max.x + bLen * 0.48, center.y, center.z);
-                        if (cfg.isKylo) {const q1 = makeGlowingBlade(bLen * 0.26, bRad * 0.75, cfg.blade, false);
-                            q1.position.set(box.max.x - maxDim * 0.12, center.y + minDim * 0.65, center.z);
-                            const q2 = makeGlowingBlade(bLen * 0.26, bRad * 0.75, cfg.blade, false);
-                            q2.position.set(box.max.x - maxDim * 0.12, center.y - minDim * 0.65, center.z);
+                        const tipX = (dir === 1) ? (box.max.x + bLen * 0.48) : (box.min.x - bLen * 0.48);
+                        mainBeam.position.set(tipX, center.y, center.z);
+                        if (cfg.isKylo) {
+                            const qX = (dir === 1) ? (box.max.x - maxDim * 0.14) : (box.min.x + maxDim * 0.14);
+                            const q1 = makeGlowingBlade(bLen * 0.25, bRad * 0.75, cfg.blade, false);
+                            q1.position.set(qX, center.y + minDim * 0.65, center.z);
+                            const q2 = makeGlowingBlade(bLen * 0.25, bRad * 0.75, cfg.blade, false);
+                            q2.position.set(qX, center.y - minDim * 0.65, center.z);
                             root.add(q1, q2);
                         }
-                    } else if (dim.z >= dim.x && dim.z >= dim.y) {
+                    } else if (axis === 'z') {
                         mainBeam.rotation.x = Math.PI / 2;
-                        mainBeam.position.set(center.x, center.y, box.max.z + bLen * 0.48);
+                        const tipZ = (dir === 1) ? (box.max.z + bLen * 0.48) : (box.min.z - bLen * 0.48);
+                        mainBeam.position.set(center.x, center.y, tipZ);
                     } else {
-                        mainBeam.position.set(center.x, box.max.y + bLen * 0.48, center.z);
+                        const tipY = (dir === 1) ? (box.max.y + bLen * 0.48) : (box.min.y - bLen * 0.48);
+                        mainBeam.position.set(center.x, tipY, center.z);
                     }
                     root.add(mainBeam);
                 }
