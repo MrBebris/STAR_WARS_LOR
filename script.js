@@ -9357,3 +9357,97 @@ if (typeof MutationObserver !== 'undefined') {
         if (typeof _oldHangar === 'function') _oldHangar(item);
     };
 })();
+(function fixSidiousSaberDisplay() {
+    function createSidiousElectrumSaber() {
+        const grp = new THREE.Group();
+        const goldMat = new THREE.MeshStandardMaterial({ color: 0xe5b84b, metalness: 0.9, roughness: 0.18 });
+        const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.25 });
+
+        const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 16), goldMat);
+        pommel.position.y = -1.35;
+
+        const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, 1.05, 24), goldMat);
+        hilt.position.y = -0.82;
+
+        const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.092, 0.52, 24), darkMetal);
+        grip.position.y = -0.85;
+
+        const emitter = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.09, 0.24, 24), goldMat);
+        emitter.position.y = -0.22;
+
+        const outerBlade = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.056, 0.056, 2.55, 20),
+            new THREE.MeshBasicMaterial({ color: 0xff1a3c, transparent: true, opacity: 0.82 })
+        );
+        outerBlade.position.y = 1.15;
+
+        const innerCore = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.028, 0.028, 2.52, 16),
+            new THREE.MeshBasicMaterial({ color: 0xffffff })
+        );
+        innerCore.position.y = 1.15;
+
+        grp.add(pommel, hilt, grip, emitter, outerBlade, innerCore);
+        grp.rotation.z = 0.28;
+        return grp;
+    }
+
+    function showSidiousInScene(sc, isModal) {
+        if (!sc || typeof THREE === 'undefined') return;
+        const toDel = [];
+        sc.children.forEach(c => {
+            if (!c.isLight && !c.isCamera && c !== window.hangarPedestalGroup) toDel.push(c);
+        });
+        toDel.forEach(o => sc.remove(o));
+
+        const saber = createSidiousElectrumSaber();
+        sc.add(saber);
+        if (isModal) window.currentModelGroup = saber;
+        else window.hangarActiveGroup = saber;
+
+        if (typeof THREE.GLTFLoader !== 'undefined') {
+            new THREE.GLTFLoader().load('models/sidious_saber.glb', function(gltf) {
+                sc.remove(saber);
+                const root = gltf.scene;
+                const box = new THREE.Box3().setFromObject(root);
+                const size = box.getSize(new THREE.Vector3()).length();
+                const center = box.getCenter(new THREE.Vector3());
+                if (size > 0) {
+                    const s = 2.6 / size;
+                    root.scale.setScalar(s);
+                    root.position.sub(center.multiplyScalar(s));
+                }
+                const wrap = new THREE.Group();
+                wrap.add(root);
+                sc.add(wrap);
+                if (isModal) window.currentModelGroup = wrap;
+                else window.hangarActiveGroup = wrap;
+            });
+        }
+    }
+
+    const _origM = window.load3DModel;
+    window.load3DModel = function(val) {
+        const sel = document.getElementById('modelSelect');
+        const label = (val || '') + ' ' + (sel && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : '');
+        if (/сидиус|палпатин/i.test(label) && typeof scene !== 'undefined' && scene) {
+            const t = document.getElementById('viewer3DTitle');
+            if (t && sel && sel.selectedOptions[0]) t.textContent = sel.selectedOptions[0].textContent;
+            showSidiousInScene(scene, true);
+            return;
+        }
+        if (typeof _origM === 'function') _origM(val);
+    };
+
+    const _origH = window.loadHangar3DModel;
+    window.loadHangar3DModel = function(item) {
+        const label = item ? (item.id + ' ' + item.name) : '';
+        if (/сидиус|палпатин/i.test(label) && typeof hangarScene !== 'undefined' && hangarScene) {
+            const t = document.getElementById('hangarModelTitle');
+            if (t) t.textContent = item.name;
+            showSidiousInScene(hangarScene, false);
+            return;
+        }
+        if (typeof _origH === 'function') _origH(item);
+    };
+})();
