@@ -2655,14 +2655,14 @@ class GLTFParser {
 		if ( typeof createImageBitmap === 'undefined' || ( isSafari && safariVersion < 17 ) || ( isFirefox && firefoxVersion < 98 ) ) {
 
 			this.textureLoader = new TextureLoader( this.options.manager );
-			this.textureLoader.setPriority( this.options.priority );
-			this.textureLoader.setCache( this.options.cache );
+			// this.textureLoader.setPriority( this.options.priority );
+			// this.textureLoader.setCache( this.options.cache );
 
 		} else {
 
 			this.textureLoader = new ImageBitmapLoader( this.options.manager );
 			// this.textureLoader.setPriority( this.options.priority );
-			this.textureLoader.setCache( this.options.cache );
+			// this.textureLoader.setCache( this.options.cache );
 
 		}
 
@@ -2671,8 +2671,8 @@ class GLTFParser {
 		this.textureLoader.setRequestHeader( this.options.requestHeader );
 
 		this.fileLoader = new FileLoader( this.options.manager );
-		this.fileLoader.setPriority( this.options.priority );
-		this.fileLoader.setCache( this.options.cache );
+		//this.fileLoader.setPriority( this.options.priority );
+		//this.fileLoader.setCache( this.options.cache );
 		this.fileLoader.setResponseType( 'arraybuffer' );
 
 		if ( this.options.withCredentials || this.options.crossOrigin === 'use-credentials' ) {
