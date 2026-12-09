@@ -9057,3 +9057,103 @@ applyHangarFactionLighting = function(item) {
 if (typeof MutationObserver !== 'undefined') {
     MutationObserver.prototype.observe = function() {};
 }
+(function forceRenderExternalGlbModels() {
+    const GLB_MAP = {
+        count_dooku_saber_3d: 'models/count_dooku_saber.glb',
+        dooku_curved_saber_3d: 'models/count_dooku_saber.glb',
+        darksaber_3d: 'models/darksaber.glb',
+        mandalorian_darksaber_3d: 'models/darksaber.glb',
+        darth_maul_double_saber_3d: 'models/darth_maul_saber.glb',
+        darth_maul_saber_3d: 'models/darth_maul_saber.glb',
+        revan_purple_saber_3d: 'models/darth_revan_saber.glb',
+        darth_revan_saber_3d: 'models/darth_revan_saber.glb',
+        inquisitor_saber_3d: 'models/inquisitor_saber.glb',
+        grand_inquisitor_saber_3d: 'models/inquisitor_saber.glb',
+        kylo_ren_saber_3d: 'models/kylo_ren_saber.glb',
+        kylo_crossguard_saber_3d: 'models/kylo_ren_saber.glb',
+        lightsaber_vader: 'models/saber_vader.glb',
+        vader_saber_3d: 'models/saber_vader.glb',
+        lightsaber_anakin: 'models/saber_anakin.glb',
+        skywalker_legacy_saber_3d: 'models/saber_anakin.glb',
+        luke_green_saber_3d: 'models/luke_skywalker_saber.glb',
+        luke_skywalker_saber_3d: 'models/luke_skywalker_saber.glb',
+        mace_windu_saber_3d: 'models/mace_windu_saber.glb',
+        windu_purple_saber_3d: 'models/mace_windu_saber.glb',
+        rey_yellow_saber_3d: 'models/rey_yellow_saber.glb',
+        rey_skywalker_saber_3d: 'models/rey_yellow_saber.glb',
+        xwing_t65_3d: 'models/xwing.glb',
+        t70_blackone_3d: 'models/xwing.glb',
+        ship_xwing: 'models/xwing.glb'
+    };
+
+    function boostSceneLights(sc) {
+        if (!sc || typeof THREE === 'undefined' || sc.userData.lightsBoosted) return;
+        sc.userData.lightsBoosted = true;
+        const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 2.2);
+        const dir1 = new THREE.DirectionalLight(0xffffff, 2.5);
+        dir1.position.set(5, 8, 6);
+        const dir2 = new THREE.DirectionalLight(0xffe4b5, 1.8);
+        dir2.position.set(-5, -4, -6);
+        sc.add(hemi, dir1, dir2);
+    }
+
+    function placeGlbInScene(url, targetScene, isModal) {
+        if (!url || !targetScene || typeof THREE === 'undefined' || !THREE.GLTFLoader) return;
+        boostSceneLights(targetScene);
+        console.log('[3D-Loader] Загрузка модели:', url);
+
+        const loader = new THREE.GLTFLoader();
+        loader.load(url, function(gltf) {
+            console.log('[3D-Loader] Успешно загружено:', url);
+            const root = gltf.scene;
+            const box = new THREE.Box3().setFromObject(root);
+            const size = box.getSize(new THREE.Vector3()).length();
+            const center = box.getCenter(new THREE.Vector3());
+
+            if (size > 0) {
+                const scale = 2.6 / size;
+                root.scale.setScalar(scale);
+                root.position.sub(center.multiplyScalar(scale));
+            }
+
+            if (isModal && typeof currentModelGroup !== 'undefined' && currentModelGroup) {
+                targetScene.remove(currentModelGroup);
+            }
+            if (!isModal && typeof hangarActiveGroup !== 'undefined' && hangarActiveGroup) {
+                targetScene.remove(hangarActiveGroup);
+            }
+
+            const wrapper = new THREE.Group();
+            wrapper.add(root);
+            targetScene.add(wrapper);
+
+            if (isModal) window.currentModelGroup = wrapper;
+            else window.hangarActiveGroup = wrapper;
+        }, undefined, function(err) {
+            console.error('[3D-Loader] Ошибка файла ' + url + ':', err);
+        });
+    }
+
+    const _origModalLoad = window.load3DModel;
+    window.load3DModel = function(id) {
+        if (typeof _origModalLoad === 'function') {
+            try { _origModalLoad(id); } catch (e) {}
+        }
+        const url = GLB_MAP[id];
+        if (url && typeof scene !== 'undefined' && scene) {
+            placeGlbInScene(url, scene, true);
+        }
+    };
+
+    const _origHangarLoad = window.loadHangar3DModel;
+    window.loadHangar3DModel = function(item) {
+        if (typeof _origHangarLoad === 'function') {
+            try { _origHangarLoad(item); } catch (e) {}
+        }
+        const id = item && item.id;
+        const url = GLB_MAP[id];
+        if (url && typeof hangarScene !== 'undefined' && hangarScene) {
+            placeGlbInScene(url, hangarScene, false);
+        }
+    };
+})();
