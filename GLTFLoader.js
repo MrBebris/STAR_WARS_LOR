@@ -13,6 +13,7 @@ const {
     InstancedBufferAttribute
 } = THREE;
 const sRGBEncoding = THREE.sRGBEncoding || SRGBColorSpace;
+const LinearSRGBColorSpace = THREE.LinearSRGBColorSpace || THREE.LinearEncoding || 3000;
 function toTrianglesDrawMode(geom) { return geom; }
 function clone(obj) { return obj.clone(); }
 
