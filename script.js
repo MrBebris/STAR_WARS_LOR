@@ -9243,3 +9243,117 @@ if (typeof MutationObserver !== 'undefined') {
         }
     };
 })();
+(function fixGlbOverlapAndBladeColors() {
+    if (typeof THREE !== 'undefined' && THREE.ImageBitmapLoader) {
+        THREE.ImageBitmapLoader = undefined;
+    }
+
+    function getBladeColorByText(txt) {
+        const t = (txt || '').toLowerCase();
+        if (t.includes('вейдер') || t.includes('мол') || t.includes('кайло') || t.includes('инквизитор') || t.includes('дуку') || t.includes('сидиус')) return 0xff1e42;
+        if (t.includes('люк')) return 0x22c55e;
+        if (t.includes('винду') || t.includes('реван')) return 0xc084fc;
+        if (t.includes('рей')) return 0xfacc15;
+        if (t.includes('тёмн') || t.includes('темн') || t.includes('darksaber')) return 0xe2e8f0;
+        return 0x38bdf8;
+    }
+
+    function clearOldMeshesFromScene(sc) {
+        if (!sc) return;
+        const toRemove = [];
+        sc.children.forEach(child => {
+            if (!child.isLight && !child.isCamera && child !== window.hangarPedestalGroup) {
+                toRemove.push(child);
+            }
+        });
+        toRemove.forEach(obj => sc.remove(obj));
+    }
+
+    const KEYWORD_MODELS = [
+        { re: /дуку/i, url: 'models/count_dooku_saber.glb' },
+        { re: /т[её]мн.*меч|darksaber/i, url: 'models/darksaber.glb' },
+        { re: /реван/i, url: 'models/darth_revan_saber.glb' },
+        { re: /мол/i, url: 'models/darth_maul_saber.glb' },
+        { re: /инквизитор/i, url: 'models/inquisitor_saber.glb' },
+        { re: /кайло/i, url: 'models/kylo_ren_saber.glb' },
+        { re: /вейдер/i, url: 'models/saber_vader.glb' },
+        { re: /энакин|джедайск|поколен/i, url: 'models/saber_anakin.glb' },
+        { re: /люк/i, url: 'models/luke_skywalker_saber.glb' },
+        { re: /винду/i, url: 'models/mace_windu_saber.glb' },
+        { re: /рей/i, url: 'models/rey_yellow_saber.glb' },
+        { re: /x-wing|t-65|t-70/i, url: 'models/xwing.glb' }
+    ];
+
+    function loadSingleCleanGlb(url, labelText, sc, isModal) {
+        if (!url || !sc || typeof THREE === 'undefined' || !THREE.GLTFLoader) return;
+        const bladeHex = getBladeColorByText(labelText);
+        const isSaber = !/x-wing|t-65|t-70/i.test(labelText);
+
+        new THREE.GLTFLoader().load(url, function(gltf) {
+            clearOldMeshesFromScene(sc);
+            const root = gltf.scene;
+
+            if (isSaber) {
+                root.traverse(node => {
+                    if (node.isMesh && node.material) {
+                        const mName = ((node.name || '') + ' ' + (node.material.name || '')).toLowerCase();
+                        const box = new THREE.Box3().setFromObject(node);
+                        const size = box.getSize(new THREE.Vector3());
+                        const maxDim = Math.max(size.x, size.y, size.z);
+                        const minDim = Math.min(size.x, size.y, size.z);
+                        const isBladePart = mName.includes('blade') || mName.includes('beam') || mName.includes('glow') || mName.includes('laser') || (maxDim > minDim * 8);
+
+                        if (isBladePart) {
+                            node.material = new THREE.MeshBasicMaterial({ color: bladeHex });
+                        } else {
+                            node.material.metalness = 0.85;
+                            node.material.roughness = 0.25;
+                        }
+                    }
+                });
+            }
+
+            const box = new THREE.Box3().setFromObject(root);
+            const size = box.getSize(new THREE.Vector3()).length();
+            const center = box.getCenter(new THREE.Vector3());
+            if (size > 0) {
+                const s = 2.6 / size;
+                root.scale.setScalar(s);
+                root.position.sub(center.multiplyScalar(s));
+            }
+
+            const grp = new THREE.Group();
+            grp.add(root);
+            sc.add(grp);
+            if (isModal) window.currentModelGroup = grp;
+            else window.hangarActiveGroup = grp;
+        });
+    }
+
+    const _oldModal = window.load3DModel;
+    window.load3DModel= function(val) {
+        const sel = document.getElementById('modelSelect');
+        const label = sel && sel.selectedOptions[0] ? sel.selectedOptions[0].textContent : val;
+        const hit = KEYWORD_MODELS.find(k => k.re.test(val + ' ' + label));
+        if (hit && typeof scene !== 'undefined' && scene) {
+            const titleEl = document.getElementById('viewer3DTitle');
+            if (titleEl) titleEl.textContent = label;
+            loadSingleCleanGlb(hit.url, val + ' ' + label, scene, true);
+            return;
+        }
+        if (typeof _oldModal === 'function') _oldModal(val);
+    };
+
+    const _oldHangar = window.loadHangar3DModel;
+    window.loadHangar3DModel = function(item) {
+        const label = item ? (item.id + ' ' + item.name) : '';
+        const hit = KEYWORD_MODELS.find(k => k.re.test(label));
+        if (hit && typeof hangarScene !== 'undefined' && hangarScene) {
+            const titleEl = document.getElementById('hangarModelTitle');
+            if (titleEl) titleEl.textContent = item.name;
+            loadSingleCleanGlb(hit.url, label, hangarScene, false);
+            return;
+        }
+        if (typeof _oldHangar === 'function') _oldHangar(item);
+    };
+})();
