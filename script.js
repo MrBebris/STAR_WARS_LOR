@@ -9865,16 +9865,9 @@ if (typeof MutationObserver !== 'undefined') {
         renderIntoScene(text, sc, cam, false);
     };
 })();
-(function fixGlbWhiteTextures() {
+(function finalMaterialAndTextureFix() {
     if (typeof URL !== 'undefined' && URL.revokeObjectURL) {
-        const _origRevoke = URL.revokeObjectURL.bind(URL);
-        URL.revokeObjectURL = function(url) {
-            setTimeout(function() { _origRevoke(url); }, 10000);
-        };
-    }
-
-    if (typeof THREE !== 'undefined' && THREE.ImageBitmapLoader) {
-        THREE.ImageBitmapLoader = undefined;
+        URL.revokeObjectURL = function() {};
     }
 
     const MODELS_LIST = [
@@ -9889,7 +9882,7 @@ if (typeof MutationObserver !== 'undefined') {
         { re: /люк/i, url: 'models/luke_skywalker_saber.glb', color: 0x22c55e },
         { re: /винду/i, url: 'models/mace_windu_saber.glb', color: 0xc084fc },
         { re: /рей/i, url: 'models/rey_yellow_saber.glb', color: 0xfacc15 },
-        { re: /сидиус|палпатин/i, url: 'models/sidious_saber.glb', color: 0xff1a3c },
+        { re: /сидиус|палпатин/i, url: 'models/sidious_saber.glb', color: 0xff1a3c, goldHilt: true },
         { re: /x-wing|t-65|t-70/i, url: 'models/xwing.glb', isShip: true }
     ];
 
@@ -9901,15 +9894,15 @@ if (typeof MutationObserver !== 'undefined') {
     function addLights(sc) {
         if (!sc || sc.userData.cleanLightsReady) return;
         sc.userData.cleanLightsReady = true;
-        sc.add(new THREE.AmbientLight(0xffffff, 1.5));
+        sc.add(new THREE.AmbientLight(0xffffff, 1.3));
         const d1 = new THREE.DirectionalLight(0xffffff, 2.2);
         d1.position.set(5, 8, 6);
-        const d2 = new THREE.DirectionalLight(0xffffff, 1.3);
+        const d2 = new THREE.DirectionalLight(0x94a3b8, 1.4);
         d2.position.set(-5, -4, -6);
         sc.add(d1, d2);
     }
 
-    function loadTexturedModel(label, sc, cam, isModal) {
+    function loadStyledGlb(label, sc, cam, isModal) {
         if (!sc || typeof THREE === 'undefined') return;
         addLights(sc);
 
@@ -9928,11 +9921,22 @@ if (typeof MutationObserver !== 'undefined') {
             const box = new THREE.Box3().setFromObject(root);
             const size = box.getSize(new THREE.Vector3()).length();
             const center = box.getCenter(new THREE.Vector3());
+            const maxModelDim = Math.max(box.getSize(new THREE.Vector3()).x, box.getSize(new THREE.Vector3()).y, box.getSize(new THREE.Vector3()).z);
 
+            let meshIndex = 0;
             root.traverse(n => {
                 if (n.isMesh && n.material) {
+                    meshIndex++;
                     const mName = ((n.name || '') + ' ' + (n.material.name || '')).toLowerCase();
-                    const isBlade = !cfg.isShip && (/blade|beam|glow|laser|plasma|light/i.test(mName) || n.material.transparent);
+                    const nDim = new THREE.Box3().setFromObject(n).getSize(new THREE.Vector3());
+                    const nMax = Math.max(nDim.x, nDim.y, nDim.z);
+                    const nMin = Math.max(0.0001, Math.min(nDim.x, nDim.y, nDim.z));
+
+                    const isBlade = !cfg.isShip && (
+                        /blade|beam|glow|laser|plasma|light|core/i.test(mName) ||
+                        n.material.transparent ||
+                        (nMax > maxModelDim * 0.52 && (nMax / nMin) > 10)
+                    );
 
                     if (isBlade && cfg.color) {
                         let c = cfg.color;
@@ -9941,14 +9945,30 @@ if (typeof MutationObserver !== 'undefined') {
                             c = (nb.x >= center.x) ? 0xc084fc : 0xff1a3c;
                         }
                         n.material = new THREE.MeshBasicMaterial({ color: c });
-                    } else {
-                        if (!n.material.map && n.material.color && n.material.color.getHex() === 0xffffff) {
-                            n.material.color.setHex(0x64748b);
+                    } else {const hasValidTexture = n.material.map && n.material.map.image && n.material.map.image.width > 0;
+                        if (!hasValidTexture) {
+                            const origHex = n.material.color ? n.material.color.getHex() : 0xffffff;
+                            const isPlainWhite = (origHex > 0xdcdcdc);
+                            let shade = origHex;
+                            if (isPlainWhite) {
+                                if (cfg.isShip) {
+                                    shade = (meshIndex % 3 === 0) ? 0xb91c1c : ((meshIndex % 2 === 0) ? 0x64748b : 0xcbd5e1);
+                                } else if (cfg.goldHilt) {
+                                    shade = (meshIndex % 2 === 0) ? 0xd4af37 : 0x1e293b;
+                                } else {
+                                    shade = (/grip|black|dark|rubber|button|switch/i.test(mName) || meshIndex % 2 === 0) ? 0x1e293b : 0x71717a;
+                                }
+                            }
+                            n.material = new THREE.MeshStandardMaterial({
+                                color: shade,
+                                metalness: 0.55,
+                                roughness: 0.35
+                            });
+                        } else {
+                            n.material.metalness = 0.45;
+                            n.material.roughness = 0.38;
+                            n.material.needsUpdate = true;
                         }
-                        if (n.material.metalness > 0.65 && !n.material.envMap) {
-                            n.material.metalness = 0.4;
-                            n.material.roughness = 0.38;}
-                        n.material.needsUpdate = true;
                     }
                 }
             });
@@ -9979,7 +9999,7 @@ if (typeof MutationObserver !== 'undefined') {
             }
             const title = document.getElementById('viewer3DTitle');
             if (title && sel && sel.selectedOptions && sel.selectedOptions[0]) title.textContent = sel.selectedOptions[0].textContent;
-            loadTexturedModel(text, typeof scene !== 'undefined' ? scene : null, typeof camera !== 'undefined' ? camera : null, true);
+            loadStyledGlb(text, typeof scene !== 'undefined' ? scene : null, typeof camera !== 'undefined' ? camera : null, true);
             return;
         }
         if (typeof _origModal === 'function') _origModal(val);
@@ -9992,7 +10012,7 @@ if (typeof MutationObserver !== 'undefined') {
         if (cfg) {
             const title = document.getElementById('hangarModelTitle');
             if (title && item) title.textContent = item.name;
-            loadTexturedModel(text, typeof hangarScene !== 'undefined' ? hangarScene : null, typeof hangarCamera !== 'undefined' ? hangarCamera : null, false);
+            loadStyledGlb(text, typeof hangarScene !== 'undefined' ? hangarScene : null, typeof hangarCamera !== 'undefined' ? hangarCamera : null, false);
             return;
         }
         if (typeof _origHangar === 'function') _origHangar(item);
